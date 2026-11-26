@@ -1,0 +1,12 @@
+* text=auto eol=lf
+
+# Windows-скрипты должны остаться в CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Бинарные файлы не трогаем
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.jar binary

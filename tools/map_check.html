@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Проверка остановок — Чертяж / Великий Лес</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  html, body { margin: 0; height: 100%; font: 14px/1.4 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+  #map { position: absolute; inset: 0; }
+  #panel {
+    position: absolute; z-index: 1000; bottom: 22px; left: 12px; max-width: 330px;
+    background: rgba(255,255,255,.95); border-radius: 10px; padding: 12px 14px;
+    box-shadow: 0 2px 12px rgba(0,0,0,.18);
+  }
+  #panel h1 { font-size: 15px; margin: 0 0 6px; }
+  #panel .meta { color: #666; font-size: 12px; }
+  #panel .hint { color: #444; font-size: 12px; margin-top: 6px; }
+  .leaflet-popup-content { margin: 10px 12px; }
+  .pop b { font-size: 14px; }
+  .pop table { border-collapse: collapse; margin-top: 6px; font-size: 12px; }
+  .pop td { padding: 1px 6px 1px 0; }
+  .pop td.k { color: #666; }
+  .bad { color: #b91c1c; font-weight: 600; }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div id="panel">
+  <h1>Остановки маршрута</h1>
+  <div class="meta" id="meta"></div>
+  <div class="hint">Клик по точке — номер остановки, время первого рейса и перегон.
+    Пунктир — обратное направление. Подложку и направления можно переключать справа сверху.</div>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const DATA = {"title": "Маршрутка Чертяж — Великий Лес (Минск / Боровляны)", "snapshot": "2026-11-26T18:24:18Z", "directions": [{"id": "chertyazh-to-velikiy-les", "name": "Чертяж → Великий Лес", "color": "#1f5fa8", "stops": [{"n": 1, "name": "Чертяж", "lat": 54.031436, "lon": 27.633395, "osm": "node/4249338077", "first": "06:50", "leg": null, "trips": 15}, {"n": 2, "name": "Центральная", "lat": 54.027113, "lon": 27.650311, "osm": null, "first": "06:51", "leg": {"m": 1205, "min": 1, "kmh": 72}, "trips": 15}, {"n": 3, "name": "Поворот на Вербицкие", "lat": 54.020649, "lon": 27.673521, "osm": "node/442990588", "first": "06:54", "leg": {"m": 1678, "min": 3, "kmh": 34}, "trips": 15}, {"n": 4, "name": "Зеленый Бор", "lat": 54.01259, "lon": 27.678642, "osm": "node/437247670", "first": "06:57", "leg": {"m": 957, "min": 3, "kmh": 19}, "trips": 15}, {"n": 5, "name": "аг. Лесной", "lat": 54.004235, "lon": 27.677801, "osm": null, "first": "06:59", "leg": {"m": 931, "min": 2, "kmh": 28}, "trips": 15}, {"n": 6, "name": "Березовая Роща", "lat": 53.999511, "lon": 27.676136, "osm": "node/3775589323", "first": "07:00", "leg": {"m": 536, "min": 1, "kmh": 32}, "trips": 15}, {"n": 7, "name": "Районная больница", "lat": 53.995681, "lon": 27.672857, "osm": "node/439285493", "first": "07:01", "leg": {"m": 477, "min": 1, "kmh": 29}, "trips": 15}, {"n": 8, "name": "Учебное хозяйство", "lat": 53.992127, "lon": 27.669736, "osm": "node/439285483", "first": "07:02", "leg": {"m": 445, "min": 1, "kmh": 27}, "trips": 15}, {"n": 9, "name": "Боровляны-6", "lat": 53.98893, "lon": 27.665161, "osm": "node/439285474", "first": "07:03", "leg": {"m": 465, "min": 1, "kmh": 28}, "trips": 15}, {"n": 10, "name": "Боровляны-2", "lat": 53.981726, "lon": 27.655185, "osm": "node/439285470", "first": "07:04", "leg": {"m": 1033, "min": 1, "kmh": 62}, "trips": 15}, {"n": 11, "name": "Боровая", "lat": 53.967232, "lon": 27.64405, "osm": "node/442889824", "first": "07:06", "leg": {"m": 1769, "min": 2, "kmh": 53}, "trips": 15}, {"n": 12, "name": "Экспоцентр", "lat": 53.961705, "lon": 27.633101, "osm": "node/442889826", "first": "07:07", "leg": {"m": 944, "min": 1, "kmh": 57}, "trips": 15}, {"n": 13, "name": "Карбышева", "lat": 53.955334, "lon": 27.620675, "osm": null, "first": "07:08", "leg": {"m": 1078, "min": 1, "kmh": 65}, "trips": 15}, {"n": 14, "name": "Логойский тракт", "lat": 53.951294, "lon": 27.617081, "osm": null, "first": "07:09", "leg": {"m": 507, "min": 1, "kmh": 30}, "trips": 15}, {"n": 15, "name": "Широкая", "lat": 53.949371, "lon": 27.615276, "osm": "node/767183917", "first": "07:10", "leg": {"m": 244, "min": 1, "kmh": 15}, "trips": 15}, {"n": 16, "name": "Полиграфическая", "lat": 53.946539, "lon": 27.612875, "osm": null, "first": "07:11", "leg": {"m": 352, "min": 1, "kmh": 21}, "trips": 15}, {"n": 17, "name": "Севастопольская", "lat": 53.941721, "lon": 27.607791, "osm": "node/767183519", "first": "07:12", "leg": {"m": 631, "min": 1, "kmh": 38}, "trips": 15}, {"n": 18, "name": "Якуба Коласа", "lat": 53.938412, "lon": 27.606749, "osm": null, "first": "07:14", "leg": {"m": 374, "min": 2, "kmh": 11}, "trips": 15}, {"n": 19, "name": "Кнорина", "lat": 53.936325, "lon": 27.614865, "osm": null, "first": "07:15", "leg": {"m": 580, "min": 1, "kmh": 35}, "trips": 15}, {"n": 20, "name": "Короленко", "lat": 53.934919, "lon": 27.618527, "osm": "node/446816451", "first": "07:16", "leg": {"m": 286, "min": 1, "kmh": 17}, "trips": 15}, {"n": 21, "name": "Кедышко", "lat": 53.930932, "lon": 27.623424, "osm": "node/767183800", "first": "07:19", "leg": {"m": 547, "min": 3, "kmh": 11}, "trips": 15}, {"n": 22, "name": "ст.м. Московская", "lat": 53.928271, "lon": 27.629306, "osm": null, "first": "07:20", "leg": {"m": 486, "min": 1, "kmh": 29}, "trips": 15}, {"n": 23, "name": "Обсерватория", "lat": 53.929103, "lon": 27.632824, "osm": "node/767183816", "first": "07:21", "leg": {"m": 248, "min": 1, "kmh": 15}, "trips": 15}, {"n": 24, "name": "Национальная Библиотека", "lat": 53.932761, "lon": 27.645705, "osm": "node/767183677", "first": "07:22", "leg": {"m": 936, "min": 1, "kmh": 56}, "trips": 15}, {"n": 25, "name": "Ст. м Восток", "lat": 53.934677, "lon": 27.652642, "osm": "node/767183423", "first": "07:23", "leg": {"m": 502, "min": 1, "kmh": 30}, "trips": 15}, {"n": 26, "name": "Ст м Борисовский тракт", "lat": 53.938398, "lon": 27.66612, "osm": "node/534401776", "first": "07:24", "leg": {"m": 974, "min": 1, "kmh": 58}, "trips": 15}, {"n": 27, "name": "Ст.м Уручье", "lat": 53.945045, "lon": 27.688009, "osm": "node/8080381804", "first": "07:26", "leg": {"m": 1612, "min": 2, "kmh": 48}, "trips": 15}, {"n": 28, "name": "Острошицкая", "lat": 53.946351, "lon": 27.695637, "osm": null, "first": "07:27", "leg": {"m": 520, "min": 1, "kmh": 31}, "trips": 15}, {"n": 29, "name": "Рынок \"Уручье-3\"", "lat": 53.941601, "lon": 27.700101, "osm": null, "first": "07:29", "leg": {"m": 604, "min": 2, "kmh": 18}, "trips": 15}, {"n": 30, "name": "Почтовая", "lat": 53.943731, "lon": 27.708144, "osm": "node/475547944", "first": "07:30", "leg": {"m": 577, "min": 1, "kmh": 35}, "trips": 15}, {"n": 31, "name": "Дом офицеров", "lat": 53.946169, "lon": 27.711893, "osm": "node/475543987", "first": "07:31", "leg": {"m": 366, "min": 1, "kmh": 22}, "trips": 15}, {"n": 32, "name": "Пономарева", "lat": 53.947796, "lon": 27.711205, "osm": null, "first": "07:32", "leg": {"m": 186, "min": 1, "kmh": 11}, "trips": 15}, {"n": 33, "name": "50 лет Победы", "lat": 53.950833, "lon": 27.716193, "osm": "node/7273803870", "first": "07:33", "leg": {"m": 470, "min": 1, "kmh": 28}, "trips": 15}, {"n": 34, "name": "Курсанта Гвишиани", "lat": 53.95254, "lon": 27.72012, "osm": "node/7273803866", "first": "07:34", "leg": {"m": 319, "min": 1, "kmh": 19}, "trips": 15}, {"n": 35, "name": "Танковая", "lat": 53.951804, "lon": 27.723779, "osm": null, "first": "07:35", "leg": {"m": 253, "min": 1, "kmh": 15}, "trips": 15}, {"n": 36, "name": "Рогачевская", "lat": 53.945259, "lon": 27.720081, "osm": "node/767184160", "first": "07:37", "leg": {"m": 767, "min": 2, "kmh": 23}, "trips": 15}, {"n": 37, "name": "Великий Лес", "lat": 53.944179, "lon": 27.719361, "osm": null, "first": "07:39", "leg": {"m": 129, "min": 2, "kmh": 4}, "trips": 15}], "tripsTotal": 15}, {"id": "velikiy-les-to-chertyazh", "name": "Великий Лес → Чертяж", "color": "#d97706", "stops": [{"n": 1, "name": "Великий Лес", "lat": 53.944162, "lon": 27.71932, "osm": "node/767183699", "first": "06:45", "leg": null, "trips": 15}, {"n": 2, "name": "Пономарева", "lat": 53.948093, "lon": 27.709301, "osm": null, "first": "06:46", "leg": {"m": 788, "min": 1, "kmh": 47}, "trips": 15}, {"n": 3, "name": "Водолазского", "lat": 53.945247, "lon": 27.705726, "osm": "node/767183659", "first": "06:47", "leg": {"m": 394, "min": 1, "kmh": 24}, "trips": 15}, {"n": 4, "name": "Почтовая", "lat": 53.942891, "lon": 27.705866, "osm": "node/528983452", "first": "06:49", "leg": {"m": 262, "min": 2, "kmh": 8}, "trips": 15}, {"n": 5, "name": "Рынок \"Уручье-3\"", "lat": 53.942568, "lon": 27.699841, "osm": "node/522096790", "first": "06:50", "leg": {"m": 396, "min": 1, "kmh": 24}, "trips": 15}, {"n": 6, "name": "Острошицкая", "lat": 53.947556, "lon": 27.693481, "osm": null, "first": "06:52", "leg": {"m": 693, "min": 2, "kmh": 21}, "trips": 15}, {"n": 7, "name": "Ст.м Уручье", "lat": 53.945588, "lon": 27.687038, "osm": "node/4398887290", "first": "06:53", "leg": {"m": 475, "min": 1, "kmh": 29}, "trips": 15}, {"n": 8, "name": "Ст м Борисовский тракт", "lat": 53.938401, "lon": 27.664948, "osm": "node/534431998", "first": "06:56", "leg": {"m": 1652, "min": 3, "kmh": 33}, "trips": 15}, {"n": 9, "name": "Ст. м Восток", "lat": 53.934447, "lon": 27.650766, "osm": "node/341377731", "first": "06:58", "leg": {"m": 1027, "min": 2, "kmh": 31}, "trips": 15}, {"n": 10, "name": "Национальная Библиотека", "lat": 53.932655, "lon": 27.644225, "osm": null, "first": "06:59", "leg": {"m": 472, "min": 1, "kmh": 28}, "trips": 15}, {"n": 11, "name": "Обсерватория", "lat": 53.929876, "lon": 27.634258, "osm": null, "first": "07:00", "leg": {"m": 722, "min": 1, "kmh": 43}, "trips": 15}, {"n": 12, "name": "ст.м. Московская", "lat": 53.928836, "lon": 27.625444, "osm": null, "first": "07:02", "leg": {"m": 589, "min": 2, "kmh": 18}, "trips": 15}, {"n": 13, "name": "Кедышко", "lat": 53.93182, "lon": 27.623239, "osm": "node/767183766", "first": "07:03", "leg": {"m": 362, "min": 1, "kmh": 22}, "trips": 15}, {"n": 14, "name": "Короленко", "lat": 53.935533, "lon": 27.617984, "osm": "node/767183556", "first": "07:04", "leg": {"m": 537, "min": 1, "kmh": 32}, "trips": 15}, {"n": 15, "name": "Кнорина", "lat": 53.9367, "lon": 27.613835, "osm": null, "first": "07:05", "leg": {"m": 301, "min": 1, "kmh": 18}, "trips": 15}, {"n": 16, "name": "Якуба Коласа", "lat": 53.939547, "lon": 27.606341, "osm": null, "first": "07:07", "leg": {"m": 584, "min": 2, "kmh": 18}, "trips": 15}, {"n": 17, "name": "Севастопольская", "lat": 53.942435, "lon": 27.608943, "osm": null, "first": "07:08", "leg": {"m": 363, "min": 1, "kmh": 22}, "trips": 15}, {"n": 18, "name": "Полиграфическая", "lat": 53.947384, "lon": 27.6139, "osm": null, "first": "07:09", "leg": {"m": 639, "min": 1, "kmh": 38}, "trips": 15}, {"n": 19, "name": "Калиновского", "lat": 53.950445, "lon": 27.616716, "osm": null, "first": "07:10", "leg": {"m": 387, "min": 1, "kmh": 23}, "trips": 15}, {"n": 20, "name": "Карбышева", "lat": 53.956351, "lon": 27.622011, "osm": null, "first": "07:11", "leg": {"m": 743, "min": 1, "kmh": 45}, "trips": 15}, {"n": 21, "name": "Экспоцентр", "lat": 53.961387, "lon": 27.63381, "osm": "node/378284231", "first": "07:12", "leg": {"m": 954, "min": 1, "kmh": 57}, "trips": 15}, {"n": 22, "name": "Боровая", "lat": 53.967172, "lon": 27.645141, "osm": "node/442889821", "first": "07:13", "leg": {"m": 981, "min": 1, "kmh": 59}, "trips": 15}, {"n": 23, "name": "Боровляны-2", "lat": 53.9825, "lon": 27.656118, "osm": null, "first": "07:15", "leg": {"m": 1849, "min": 2, "kmh": 55}, "trips": 15}, {"n": 24, "name": "Боровляны-6", "lat": 53.988774, "lon": 27.665398, "osm": "node/439285480", "first": "07:16", "leg": {"m": 925, "min": 1, "kmh": 55}, "trips": 15}, {"n": 25, "name": "Учебное хозяйство", "lat": 53.992735, "lon": 27.67072, "osm": null, "first": "07:17", "leg": {"m": 561, "min": 1, "kmh": 34}, "trips": 15}, {"n": 26, "name": "Районная больница", "lat": 53.99639, "lon": 27.673804, "osm": null, "first": "07:18", "leg": {"m": 454, "min": 1, "kmh": 27}, "trips": 15}, {"n": 27, "name": "Госпиталь инвалидов ВОВ", "lat": 54.001167, "lon": 27.683401, "osm": null, "first": "07:20", "leg": {"m": 822, "min": 2, "kmh": 25}, "trips": 15}, {"n": 28, "name": "Областная больница", "lat": 54.004673, "lon": 27.684957, "osm": null, "first": "07:21", "leg": {"m": 403, "min": 1, "kmh": 24}, "trips": 15}, {"n": 29, "name": "аг. Лесной", "lat": 54.00508, "lon": 27.67794, "osm": null, "first": "07:22", "leg": {"m": 461, "min": 1, "kmh": 28}, "trips": 15}, {"n": 30, "name": "Зеленый Бор", "lat": 54.01259, "lon": 27.678659, "osm": null, "first": "07:25", "leg": {"m": 836, "min": 3, "kmh": 17}, "trips": 15}, {"n": 31, "name": "Центральная", "lat": 54.027332, "lon": 27.65004, "osm": null, "first": "07:34", "leg": {"m": 2486, "min": 9, "kmh": 17}, "trips": 15}, {"n": 32, "name": "Чертяж", "lat": 54.031436, "lon": 27.633395, "osm": "node/4249338077", "first": "07:35", "leg": {"m": 1179, "min": 1, "kmh": 71}, "trips": 15}], "tripsTotal": 15}]};
+
+const map = L.map('map', { zoomControl: true });
+
+// Подложки. Основной сервер OSM отдаёт 403 страницам, открытым с file://,
+// поэтому по умолчанию используется немецкое зеркало.
+const base = {
+  'OSM (зеркало DE)': L.tileLayer('https://tile.openstreetmap.de/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+  }),
+  'OpenStreetMap': L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+  }),
+  'Carto Voyager': L.tileLayer('https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; OpenStreetMap contributors &copy; CARTO'
+  })
+};
+base['OSM (зеркало DE)'].addTo(map);
+
+document.getElementById('meta').textContent = 'данные OSM: ' + (DATA.snapshot || 'н/д');
+
+const all = [];
+const overlays = {};
+
+DATA.directions.forEach(function (dir, di) {
+  const pts = dir.stops.filter(s => s.lat != null);
+  const layer = L.layerGroup();
+  L.polyline(pts.map(s => [s.lat, s.lon]), {
+    color: dir.color, weight: 3, opacity: .85,
+    dashArray: di === 1 ? '8 6' : null
+  }).addTo(layer);
+
+  dir.stops.forEach(function (s) {
+    if (s.lat == null) return;
+    const isFirst = s.n === 1, isLast = s.n === dir.stops.length;
+    const mk = L.circleMarker([s.lat, s.lon], {
+      radius: isFirst || isLast ? 8 : 6,
+      color: dir.color, weight: 2.5, fillColor: '#fff', fillOpacity: 1
+    });
+    let leg = '';
+    if (s.leg) {
+      const bad = s.leg.kmh != null && (s.leg.kmh > 70 || s.leg.kmh < 3);
+      leg = '<tr><td class="k">перегон</td><td' + (bad ? ' class="bad"' : '') + '>' +
+            (s.leg.m / 1000).toFixed(2) + ' км, ' + s.leg.min + ' мин' +
+            (s.leg.kmh != null ? ', ' + s.leg.kmh + ' км/ч' : '') + '</td></tr>';
+    }
+    mk.bindPopup(
+      '<div class="pop"><b>' + s.name + '</b><br>' +
+      '<span style="color:#666">' + (di === 0 ? 'Чертяж → Великий Лес' : 'Великий Лес → Чертяж') +
+      ' · остановка ' + s.n + ' из ' + dir.stops.length + '</span>' +
+      '<table><tr><td class="k">первый рейс</td><td>' + s.first + '</td></tr>' + leg +
+      '<tr><td class="k">координаты</td><td>' + s.lat.toFixed(5) + ', ' + s.lon.toFixed(5) + '</td></tr>' +
+      '<tr><td class="k">OSM</td><td>' + (s.osm || '—') + '</td></tr></table></div>'
+    );
+    mk.bindTooltip(s.n + '. ' + s.name, { direction: 'top', offset: [0, -6] });
+    mk.addTo(layer);
+    all.push([s.lat, s.lon]);
+  });
+
+  layer.addTo(map);
+  overlays['<span style="color:' + dir.color + '">■</span> ' + dir.name +
+           ' <span style="color:#888">(' + dir.tripsTotal + ' рейсов)</span>'] = layer;
+});
+
+L.control.layers(base, overlays, { collapsed: false, position: 'topright' }).addTo(map);
+map.fitBounds(all, { padding: [40, 40] });
+</script>
+</body>
+</html>

@@ -1,0 +1,179 @@
+{
+ "editedAt": "2026-11-26T23:35:10",
+ "stops": {
+  "zelenyy-bor": {
+   "velikiy-les-to-chertyazh": {
+    "lat": 54.01259,
+    "lon": 27.678659
+   }
+  },
+  "ag-lesnoy": {
+   "chertyazh-to-velikiy-les": {
+    "lat": 54.004235,
+    "lon": 27.677801
+   },
+   "velikiy-les-to-chertyazh": {
+    "lat": 54.00508,
+    "lon": 27.67794
+   }
+  },
+  "rayonnaya-bolnica": {
+   "velikiy-les-to-chertyazh": {
+    "lat": 53.99639,
+    "lon": 27.673804
+   }
+  },
+  "uchebnoe-hozyaystvo": {
+   "velikiy-les-to-chertyazh": {
+    "lat": 53.992735,
+    "lon": 27.67072
+   }
+  },
+  "gospital-invalidov-vov": {
+   "velikiy-les-to-chertyazh": {
+    "lat": 54.001167,
+    "lon": 27.683401
+   }
+  },
+  "oblastnaya-bolnica": {
+   "velikiy-les-to-chertyazh": {
+    "lat": 54.004673,
+    "lon": 27.684957
+   }
+  },
+  "borovlyany-2": {
+   "velikiy-les-to-chertyazh": {
+    "lat": 53.9825,
+    "lon": 27.656118
+   }
+  },
+  "karbysheva": {
+   "chertyazh-to-velikiy-les": {
+    "lat": 53.955334,
+    "lon": 27.620675
+   },
+   "velikiy-les-to-chertyazh": {
+    "lat": 53.956351,
+    "lon": 27.622011
+   }
+  },
+  "logoyskiy-trakt": {
+   "chertyazh-to-velikiy-les": {
+    "lat": 53.951294,
+    "lon": 27.617081
+   }
+  },
+  "kalinovskogo": {
+   "velikiy-les-to-chertyazh": {
+    "lat": 53.950445,
+    "lon": 27.616716
+   }
+  },
+  "poligraficheskaya": {
+   "velikiy-les-to-chertyazh": {
+    "lat": 53.947384,
+    "lon": 27.6139
+   },
+   "chertyazh-to-velikiy-les": {
+    "lat": 53.946539,
+    "lon": 27.612875
+   }
+  },
+  "sevastopolskaya": {
+   "velikiy-les-to-chertyazh": {
+    "lat": 53.942435,
+    "lon": 27.608943
+   }
+  },
+  "yakuba-kolasa": {
+   "velikiy-les-to-chertyazh": {
+    "lat": 53.939547,
+    "lon": 27.606341
+   },
+   "chertyazh-to-velikiy-les": {
+    "lat": 53.938412,
+    "lon": 27.606749
+   }
+  },
+  "knorina": {
+   "chertyazh-to-velikiy-les": {
+    "lat": 53.936325,
+    "lon": 27.614865
+   },
+   "velikiy-les-to-chertyazh": {
+    "lat": 53.9367,
+    "lon": 27.613835
+   }
+  },
+  "st-m-moskovskaya": {
+   "velikiy-les-to-chertyazh": {
+    "lat": 53.928836,
+    "lon": 27.625444
+   },
+   "chertyazh-to-velikiy-les": {
+    "lat": 53.928271,
+    "lon": 27.629306
+   }
+  },
+  "observatoriya": {
+   "velikiy-les-to-chertyazh": {
+    "lat": 53.929876,
+    "lon": 27.634258
+   }
+  },
+  "nacionalnaya-biblioteka": {
+   "velikiy-les-to-chertyazh": {
+    "lat": 53.932655,
+    "lon": 27.644225
+   }
+  },
+  "ostroshickaya": {
+   "velikiy-les-to-chertyazh": {
+    "lat": 53.947556,
+    "lon": 27.693481
+   },
+   "chertyazh-to-velikiy-les": {
+    "lat": 53.946351,
+    "lon": 27.695637
+   }
+  },
+  "rynok-uruche-3": {
+   "chertyazh-to-velikiy-les": {
+    "lat": 53.941601,
+    "lon": 27.700101
+   }
+  },
+  "ponomareva": {
+   "chertyazh-to-velikiy-les": {
+    "lat": 53.947796,
+    "lon": 27.711205
+   },
+   "velikiy-les-to-chertyazh": {
+    "lat": 53.948093,
+    "lon": 27.709301
+   }
+  },
+  "tankovaya": {
+   "chertyazh-to-velikiy-les": {
+    "lat": 53.951804,
+    "lon": 27.723779
+   }
+  },
+  "velikiy-les": {
+   "chertyazh-to-velikiy-les": {
+    "lat": 53.944179,
+    "lon": 27.719361
+   }
+  },
+  "centralnaya": {
+   "chertyazh-to-velikiy-les": {
+    "lat": 54.027113,
+    "lon": 27.650311
+   },
+   "velikiy-les-to-chertyazh": {
+    "lat": 54.027332,
+    "lon": 27.65004
+   }
+  }
+ }
+}

@@ -1,0 +1,805 @@
+{
+ "chertyazh": {
+  "name": "Чертяж",
+  "points": {
+   "chertyazh-to-velikiy-les": {
+    "lat": 54.031436,
+    "lon": 27.633395,
+    "osm": "node/4249338077",
+    "osmName": "Чарцяж",
+    "osmRef": null,
+    "kind": "platform",
+    "side": "L"
+   },
+   "velikiy-les-to-chertyazh": {
+    "lat": 54.031436,
+    "lon": 27.633395,
+    "osm": "node/4249338077",
+    "osmName": "Чарцяж",
+    "osmRef": null,
+    "kind": "platform",
+    "side": "L"
+   }
+  }
+ },
+ "povorot-na-verbickie": {
+  "name": "Поворот на Вербицкие",
+  "points": {
+   "chertyazh-to-velikiy-les": {
+    "lat": 54.020649,
+    "lon": 27.673521,
+    "osm": "node/442990588",
+    "osmName": "Паварот на Вярбіцкія",
+    "osmRef": null,
+    "kind": "platform",
+    "side": "L"
+   }
+  }
+ },
+ "zelenyy-bor": {
+  "name": "Зеленый Бор",
+  "points": {
+   "chertyazh-to-velikiy-les": {
+    "lat": 54.01259,
+    "lon": 27.678642,
+    "osm": "node/437247670",
+    "osmName": "Зялёны Бор",
+    "osmRef": null,
+    "kind": "platform",
+    "side": "R"
+   },
+   "velikiy-les-to-chertyazh": {
+    "lat": 54.012588,
+    "lon": 27.678767,
+    "osm": "node/11201706320",
+    "osmName": "Зялёны Бор",
+    "osmRef": null,
+    "kind": "stop_position",
+    "side": "R"
+   }
+  }
+ },
+ "ag-lesnoy": {
+  "name": "аг. Лесной",
+  "points": {
+   "chertyazh-to-velikiy-les": {
+    "lat": 54.004993,
+    "lon": 27.677099,
+    "osm": "node/439285519",
+    "osmName": "Аграгарадок Лясны",
+    "osmRef": null,
+    "kind": "platform",
+    "side": "R"
+   },
+   "velikiy-les-to-chertyazh": {
+    "lat": 54.004788,
+    "lon": 27.680883,
+    "osm": "node/6029650908",
+    "osmName": "Аграгарадок Лясны",
+    "osmRef": null,
+    "kind": "stop_position",
+    "side": "R"
+   }
+  }
+ },
+ "berezovaya-roscha": {
+  "name": "Березовая Роща",
+  "points": {
+   "chertyazh-to-velikiy-les": {
+    "lat": 53.999511,
+    "lon": 27.676136,
+    "osm": "node/3775589323",
+    "osmName": "Бярозавы Гай",
+    "osmRef": null,
+    "kind": "platform",
+    "side": "R"
+   }
+  }
+ },
+ "rayonnaya-bolnica": {
+  "name": "Районная больница",
+  "points": {
+   "chertyazh-to-velikiy-les": {
+    "lat": 53.995681,
+    "lon": 27.672857,
+    "osm": "node/439285493",
+    "osmName": "Раённая бальніца",
+    "osmRef": null,
+    "kind": "platform",
+    "side": "L"
+   },
+   "velikiy-les-to-chertyazh": {
+    "lat": 53.99561,
+    "lon": 27.673094,
+    "osm": "node/5082964402",
+    "osmName": "Раённая бальніца",
+    "osmRef": null,
+    "kind": "stop_position",
+    "side": "L"
+   }
+  }
+ },
+ "uchebnoe-hozyaystvo": {
+  "name": "Учебное хозяйство",
+  "points": {
+   "chertyazh-to-velikiy-les": {
+    "lat": 53.992127,
+    "lon": 27.669736,
+    "osm": "node/439285483",
+    "osmName": "Вучэбная гаспадарка",
+    "osmRef": null,
+    "kind": "platform",
+    "side": "R"
+   },
+   "velikiy-les-to-chertyazh": {
+    "lat": 53.991937,
+    "lon": 27.67141,
+    "osm": "node/959616233",
+    "osmName": "Вучэбная гаспадарка",
+    "osmRef": null,
+    "kind": "platform",
+    "side": "R"
+   }
+  }
+ },
+ "borovlyany-6": {
+  "name": "Боровляны-6",
+  "points": {
+   "chertyazh-to-velikiy-les": {
+    "lat": 53.98893,
+    "lon": 27.665161,
+    "osm": "node/439285474",
+    "osmName": "Бараўляны-6",
+    "osmRef": null,
+    "kind": "platform",
+    "side": "R"
+   },
+   "velikiy-les-to-chertyazh": {
+    "lat": 53.988774,
+    "lon": 27.665398,
+    "osm": "node/439285480",
+    "osmName": "Бараўляны-6",
+    "osmRef": null,
+    "kind": "platform",
+    "side": "L"
+   }
+  }
+ },
+ "borovlyany-2": {
+  "name": "Боровляны-2",
+  "points": {
+   "chertyazh-to-velikiy-les": {
+    "lat": 53.981726,
+    "lon": 27.655185,
+    "osm": "node/439285470",
+    "osmName": "Бараўляны-2",
+    "osmRef": null,
+    "kind": "platform",
+    "side": "R"
+   },
+   "velikiy-les-to-chertyazh": {
+    "lat": 53.98143,
+    "lon": 27.657314,
+    "osm": "node/6347393840",
+    "osmName": "Бараўляны-2",
+    "osmRef": null,
+    "kind": "stop_position",
+    "side": "R"
+   }
+  }
+ },
+ "borovaya": {
+  "name": "Боровая",
+  "points": {
+   "chertyazh-to-velikiy-les": {
+    "lat": 53.967232,
+    "lon": 27.64405,
+    "osm": "node/442889824",
+    "osmName": "Баравая",
+    "osmRef": null,
+    "kind": "platform",
+    "side": "R"
+   },
+   "velikiy-les-to-chertyazh": {
+    "lat": 53.967172,
+    "lon": 27.645141,
+    "osm": "node/442889821",
+    "osmName": "Баравая",
+    "osmRef": null,
+    "kind": "platform",
+    "side": "R"
+   }
+  }
+ },
+ "ekspocentr": {
+  "name": "Экспоцентр",
+  "points": {
+   "chertyazh-to-velikiy-les": {
+    "lat": 53.961705,
+    "lon": 27.633101,
+    "osm": "node/442889826",
+    "osmName": "Экспацэнтр",
+    "osmRef": null,
+    "kind": "platform",
+    "side": "L"
+   },
+   "velikiy-les-to-chertyazh": {
+    "lat": 53.961387,
+    "lon": 27.63381,
+    "osm": "node/378284231",
+    "osmName": "Экспацэнтр",
+    "osmRef": null,
+    "kind": "platform",
+    "side": "R"
+   }
+  }
+ },
+ "karbysheva": {
+  "name": "Карбышева",
+  "points": {
+   "chertyazh-to-velikiy-les": {
+    "lat": 53.956369,
+    "lon": 27.621973,
+    "osm": "node/6024800030",
+    "osmName": "Карбышава",
+    "osmRef": null,
+    "kind": "stop_position",
+    "side": "R"
+   },
+   "velikiy-les-to-chertyazh": {
+    "lat": 53.956315,
+    "lon": 27.62214,
+    "osm": "node/277734794",
+    "osmName": "Карбышава",
+    "osmRef": null,
+    "kind": "platform",
+    "side": "L"
+   }
+  }
+ },
+ "logoyskiy-trakt": {
+  "name": "Логойский тракт",
+  "points": {
+   "chertyazh-to-velikiy-les": {
+    "lat": 53.952132,
+    "lon": 27.616614,
+    "osm": "node/4746838931",
+    "osmName": "Лагойскі тракт",
+    "osmRef": null,
+    "kind": "platform",
+    "side": "R"
+   }
+  }
+ },
+ "shirokaya": {
+  "name": "Широкая",
+  "points": {
+   "chertyazh-to-velikiy-les": {
+    "lat": 53.949371,
+    "lon": 27.615276,
+    "osm": "node/767183917",
+    "osmName": "Шырокая",
+    "osmRef": null,
+    "kind": "platform",
+    "side": "R"
+   }
+  }
+ },
+ "poligraficheskaya": {
+  "name": "Полиграфическая",
+  "points": {
+   "chertyazh-to-velikiy-les": {
+    "lat": 53.946585,
+    "lon": 27.61274,
+    "osm": "node/446816471",
+    "osmName": "Паліграфічная",
+    "osmRef": null,
+    "kind": "platform",
+    "side": "L"
+   },
+   "velikiy-les-to-chertyazh": {
+    "lat": 53.946707,
+    "lon": 27.613545,
+    "osm": "node/5105713860",
+    "osmName": "Паліграфічная",
+    "osmRef": "61405",
+    "kind": "platform",
+    "side": "R"
+   }
+  }
+ },
+ "sevastopolskaya": {
+  "name": "Севастопольская",
+  "points": {
+   "chertyazh-to-velikiy-les": {
+    "lat": 53.941721,
+    "lon": 27.607791,
+    "osm": "node/767183519",
+    "osmName": "Севастопальская",
+    "osmRef": null,
+    "kind": "platform",
+    "side": "R"
+   },
+   "velikiy-les-to-chertyazh": {
+    "lat": 53.9418,
+    "lon": 27.608543,
+    "osm": "node/5105744771",
+    "osmName": "Севастопальская",
+    "osmRef": "61904",
+    "kind": "platform",
+    "side": "R"
+   }
+  }
+ },
+ "yakuba-kolasa": {
+  "name": "Якуба Коласа",
+  "points": {
+   "chertyazh-to-velikiy-les": {
+    "lat": 53.938377,
+    "lon": 27.606729,
+    "osm": "node/446790429",
+    "osmName": "Якуба Коласа",
+    "osmRef": null,
+    "kind": "platform",
+    "side": "R"
+   },
+   "velikiy-les-to-chertyazh": {
+    "lat": 53.939528,
+    "lon": 27.606406,
+    "osm": "node/767183861",
+    "osmName": "Якуба Коласа",
+    "osmRef": null,
+    "kind": "platform",
+    "side": "R"
+   }
+  }
+ },
+ "knorina": {
+  "name": "Кнорина",
+  "points": {
+   "chertyazh-to-velikiy-les": {
+    "lat": 53.936664,
+    "lon": 27.61376,
+    "osm": "node/6371127570",
+    "osmName": "Кнорына",
+    "osmRef": null,
+    "kind": "stop_position",
+    "side": "R"
+   },
+   "velikiy-les-to-chertyazh": {
+    "lat": 53.936383,
+    "lon": 27.614893,
+    "osm": "node/6371127566",
+    "osmName": "Кнорына",
+    "osmRef": null,
+    "kind": "stop_position",
+    "side": "R"
+   }
+  }
+ },
+ "korolenko": {
+  "name": "Короленко",
+  "points": {
+   "chertyazh-to-velikiy-les": {
+    "lat": 53.934919,
+    "lon": 27.618527,
+    "osm": "node/446816451",
+    "osmName": "Караленкі",
+    "osmRef": null,
+    "kind": "platform",
+    "side": "L"
+   },
+   "velikiy-les-to-chertyazh": {
+    "lat": 53.935533,
+    "lon": 27.617984,
+    "osm": "node/767183556",
+    "osmName": "Караленкі",
+    "osmRef": null,
+    "kind": "platform",
+    "side": "R"
+   }
+  }
+ },
+ "kedyshko": {
+  "name": "Кедышко",
+  "points": {
+   "chertyazh-to-velikiy-les": {
+    "lat": 53.930932,
+    "lon": 27.623424,
+    "osm": "node/767183800",
+    "osmName": "Кедышкі",
+    "osmRef": null,
+    "kind": "platform",
+    "side": "R"
+   },
+   "velikiy-les-to-chertyazh": {
+    "lat": 53.93182,
+    "lon": 27.623239,
+    "osm": "node/767183766",
+    "osmName": "Кедышкі",
+    "osmRef": null,
+    "kind": "platform",
+    "side": "L"
+   }
+  }
+ },
+ "st-m-moskovskaya": {
+  "name": "ст.м. Московская",
+  "points": {
+   "chertyazh-to-velikiy-les": {
+    "lat": 53.92802,
+    "lon": 27.628159,
+    "osm": "node/12532814183",
+    "osmName": "Маскоўская",
+    "osmRef": null,
+    "kind": "stop_position",
+    "side": "R"
+   },
+   "velikiy-les-to-chertyazh": {
+    "lat": 53.92831,
+    "lon": 27.629282,
+    "osm": "node/2886727204",
+    "osmName": "Станцыя метро Маскоўская",
+    "osmRef": null,
+    "kind": "stop_position",
+    "side": "L"
+   }
+  }
+ },
+ "observatoriya": {
+  "name": "Обсерватория",
+  "points": {
+   "chertyazh-to-velikiy-les": {
+    "lat": 53.929103,
+    "lon": 27.632824,
+    "osm": "node/767183816",
+    "osmName": "Абсерваторыя",
+    "osmRef": null,
+    "kind": "platform",
+    "side": "R"
+   },
+   "velikiy-les-to-chertyazh": {
+    "lat": 53.929945,
+    "lon": 27.634202,
+    "osm": "node/446790442",
+    "osmName": "Абсерваторыя",
+    "osmRef": "60114",
+    "kind": "platform",
+    "side": "R"
+   }
+  }
+ },
+ "nacionalnaya-biblioteka": {
+  "name": "Национальная Библиотека",
+  "points": {
+   "chertyazh-to-velikiy-les": {
+    "lat": 53.932761,
+    "lon": 27.645705,
+    "osm": "node/767183677",
+    "osmName": "Нацыянальная бібліятэка",
+    "osmRef": "61505",
+    "kind": "platform",
+    "side": "R"
+   },
+   "velikiy-les-to-chertyazh": {
+    "lat": 53.932655,
+    "lon": 27.644216,
+    "osm": "node/341379940",
+    "osmName": "Нацыянальная бібліятэка",
+    "osmRef": "61506",
+    "kind": "platform",
+    "side": "R"
+   }
+  }
+ },
+ "st-m-vostok": {
+  "name": "Ст. м Восток",
+  "points": {
+   "chertyazh-to-velikiy-les": {
+    "lat": 53.934677,
+    "lon": 27.652642,
+    "osm": "node/767183423",
+    "osmName": "Станцыя метро Усход",
+    "osmRef": "61930",
+    "kind": "platform",
+    "side": "R"
+   },
+   "velikiy-les-to-chertyazh": {
+    "lat": 53.934447,
+    "lon": 27.650766,
+    "osm": "node/341377731",
+    "osmName": "Станцыя метро «Усход»",
+    "osmRef": "61931",
+    "kind": "platform",
+    "side": "R"
+   }
+  }
+ },
+ "st-m-borisovskiy-trakt": {
+  "name": "Ст м Борисовский тракт",
+  "points": {
+   "chertyazh-to-velikiy-les": {
+    "lat": 53.938398,
+    "lon": 27.66612,
+    "osm": "node/534401776",
+    "osmName": "Станцыя метро Барысаўскі тракт",
+    "osmRef": "61920",
+    "kind": "platform",
+    "side": "R"
+   },
+   "velikiy-les-to-chertyazh": {
+    "lat": 53.938401,
+    "lon": 27.664948,
+    "osm": "node/534431998",
+    "osmName": "Станцыя метро Барысаўскі тракт",
+    "osmRef": "61921",
+    "kind": "platform",
+    "side": "R"
+   }
+  }
+ },
+ "st-m-uruche": {
+  "name": "Ст.м Уручье",
+  "points": {
+   "chertyazh-to-velikiy-les": {
+    "lat": 53.945045,
+    "lon": 27.688009,
+    "osm": "node/8080381804",
+    "osmName": "Станцыя метро «Уручча»",
+    "osmRef": "61928",
+    "kind": "platform",
+    "side": "R"
+   },
+   "velikiy-les-to-chertyazh": {
+    "lat": 53.945588,
+    "lon": 27.687038,
+    "osm": "node/4398887290",
+    "osmName": "Станцыя метро «Уручча»",
+    "osmRef": null,
+    "kind": "platform",
+    "side": "R"
+   }
+  }
+ },
+ "ostroshickaya": {
+  "name": "Острошицкая",
+  "points": {
+   "chertyazh-to-velikiy-les": {
+    "lat": 53.946344,
+    "lon": 27.695633,
+    "osm": "node/767184161",
+    "osmName": "Астрашыцкая",
+    "osmRef": "60112",
+    "kind": "platform",
+    "side": "R"
+   },
+   "velikiy-les-to-chertyazh": {
+    "lat": 53.947475,
+    "lon": 27.695817,
+    "osm": "node/5150838811",
+    "osmName": "Астрашыцкая",
+    "osmRef": "60113",
+    "kind": "stop_position",
+    "side": "R"
+   }
+  }
+ },
+ "rynok-uruche-3": {
+  "name": "Рынок \"Уручье-3\"",
+  "points": {
+   "chertyazh-to-velikiy-les": {
+    "lat": 53.941728,
+    "lon": 27.698775,
+    "osm": "node/5154343327",
+    "osmName": "Рынак «Уручча-3»",
+    "osmRef": "61810",
+    "kind": "stop_position",
+    "side": "R"
+   },
+   "velikiy-les-to-chertyazh": {
+    "lat": 53.942568,
+    "lon": 27.699841,
+    "osm": "node/522096790",
+    "osmName": "Рынак «Уручча-3»",
+    "osmRef": "61811",
+    "kind": "platform",
+    "side": "R"
+   }
+  }
+ },
+ "pochtovaya": {
+  "name": "Почтовая",
+  "points": {
+   "chertyazh-to-velikiy-les": {
+    "lat": 53.943731,
+    "lon": 27.708144,
+    "osm": "node/475547944",
+    "osmName": "Паштовая",
+    "osmRef": "61714",
+    "kind": "platform",
+    "side": "R"
+   },
+   "velikiy-les-to-chertyazh": {
+    "lat": 53.942891,
+    "lon": 27.705866,
+    "osm": "node/528983452",
+    "osmName": "Паштовая",
+    "osmRef": "61715",
+    "kind": "platform",
+    "side": "R"
+   }
+  }
+ },
+ "dom-oficerov": {
+  "name": "Дом офицеров",
+  "points": {
+   "chertyazh-to-velikiy-les": {
+    "lat": 53.946169,
+    "lon": 27.711893,
+    "osm": "node/475543987",
+    "osmName": "Дом афіцэраў",
+    "osmRef": "60507",
+    "kind": "platform",
+    "side": "R"
+   }
+  }
+ },
+ "ponomareva": {
+  "name": "Пономарева",
+  "points": {
+   "chertyazh-to-velikiy-les": {
+    "lat": 53.947791,
+    "lon": 27.711218,
+    "osm": "node/7273803864",
+    "osmName": "Панамарова",
+    "osmRef": "61730",
+    "kind": "platform",
+    "side": "R"
+   },
+   "velikiy-les-to-chertyazh": {
+    "lat": 53.948077,
+    "lon": 27.709295,
+    "osm": "node/7271181016",
+    "osmName": "Панамарова",
+    "osmRef": "61731",
+    "kind": "platform",
+    "side": "R"
+   }
+  }
+ },
+ "50-let-pobedy": {
+  "name": "50 лет Победы",
+  "points": {
+   "chertyazh-to-velikiy-les": {
+    "lat": 53.950833,
+    "lon": 27.716193,
+    "osm": "node/7273803870",
+    "osmName": "50 год Перамогі",
+    "osmRef": "60001",
+    "kind": "platform",
+    "side": "R"
+   }
+  }
+ },
+ "kursanta-gvishiani": {
+  "name": "Курсанта Гвишиани",
+  "points": {
+   "chertyazh-to-velikiy-les": {
+    "lat": 53.95254,
+    "lon": 27.72012,
+    "osm": "node/7273803866",
+    "osmName": "Курсанта Гвішыяні",
+    "osmRef": "61230",
+    "kind": "platform",
+    "side": "R"
+   }
+  }
+ },
+ "tankovaya": {
+  "name": "Танковая",
+  "points": {
+   "chertyazh-to-velikiy-les": {
+    "lat": 53.952468,
+    "lon": 27.72315,
+    "osm": "node/7271181013",
+    "osmName": "Танкавы",
+    "osmRef": "62004",
+    "kind": "stop_position",
+    "side": "R"
+   }
+  }
+ },
+ "rogachevskaya": {
+  "name": "Рогачевская",
+  "points": {
+   "chertyazh-to-velikiy-les": {
+    "lat": 53.945259,
+    "lon": 27.720081,
+    "osm": "node/767184160",
+    "osmName": "Рагачоўская",
+    "osmRef": "61802",
+    "kind": "platform",
+    "side": "R"
+   }
+  }
+ },
+ "velikiy-les": {
+  "name": "Великий Лес",
+  "points": {
+   "chertyazh-to-velikiy-les": {
+    "lat": 53.944129,
+    "lon": 27.717531,
+    "osm": "node/5161053602",
+    "osmName": "Вялікі Лес",
+    "osmRef": "60312",
+    "kind": "stop_position",
+    "side": "R"
+   },
+   "velikiy-les-to-chertyazh": {
+    "lat": 53.944162,
+    "lon": 27.71932,
+    "osm": "node/767183699",
+    "osmName": "Вялікі Лес",
+    "osmRef": "60311",
+    "kind": "platform",
+    "side": "R"
+   }
+  }
+ },
+ "vodolazskogo": {
+  "name": "Водолазского",
+  "points": {
+   "velikiy-les-to-chertyazh": {
+    "lat": 53.945247,
+    "lon": 27.705726,
+    "osm": "node/767183659",
+    "osmName": "Вадалажскага",
+    "osmRef": "61710",
+    "kind": "platform",
+    "side": "R"
+   }
+  }
+ },
+ "kalinovskogo": {
+  "name": "Калиновского",
+  "points": {
+   "velikiy-les-to-chertyazh": {
+    "lat": 53.950258,
+    "lon": 27.61659,
+    "osm": "node/816440275",
+    "osmName": "Каліноўскага",
+    "osmRef": "61210",
+    "kind": "stop_position",
+    "side": "R"
+   }
+  }
+ },
+ "gospital-invalidov-vov": {
+  "name": "Госпиталь инвалидов ВОВ",
+  "points": {
+   "velikiy-les-to-chertyazh": {
+    "lat": 54.00037,
+    "lon": 27.68324,
+    "osm": "node/6029650912",
+    "osmName": "Шпіталь інвалідаў ВАВ",
+    "osmRef": null,
+    "kind": "stop_position",
+    "side": "R"
+   }
+  }
+ },
+ "oblastnaya-bolnica": {
+  "name": "Областная больница",
+  "points": {
+   "velikiy-les-to-chertyazh": {
+    "lat": 54.00489,
+    "lon": 27.685961,
+    "osm": "node/441189188",
+    "osmName": "Абласная бальніца",
+    "osmRef": null,
+    "kind": "platform",
+    "side": "R"
+   }
+  }
+ }
+}
