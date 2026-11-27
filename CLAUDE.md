@@ -8,10 +8,11 @@ Android-приложение с расписанием маршрутки **Че
 
 ```bash
 ./gradlew assembleDebug          # APK: app/build/outputs/apk/debug/app-debug.apk
-./gradlew testDebugUnitTest      # 37 юнит-тестов (логика + разбор JSON)
+./gradlew testDebugUnitTest      # 38 юнит-тестов (логика + разбор JSON)
 
-python tools/build_schedule.py   # data/schedule.json → app/src/main/assets/
+python tools/build_schedule.py   # data/source/timetable.json → data/schedule.json + assets
 python tools/publish_schedule.py # firebase/hosting/: version.json + schedule.json
+python tools/show_table.py       # timetable.json таблицей — сверка с фотографией
 firebase deploy --only hosting   # залить расписание (firebase-tools, Node.js)
 python tools/coord_editor.py     # редактор координат, http://127.0.0.1:8765/
 python tools/make_map.py         # tools/map_check.html — карта для проверки глазами
@@ -30,10 +31,12 @@ Firebase (`app/build.gradle.kts`): плагин google-services подключа
 
 ## Структура
 
-- `data/schedule.json` — **единственный источник правды** по расписанию.
-  Приложение читает его копию из `app/src/main/assets/` (копию делает скрипт,
-  руками не редактировать).
+- `data/source/timetable.json` — **источник правды**: расшифровка фотографий
+  (времена по остановкам, номера карт, `meta.updated`). Правится руками.
 - `data/source/*.jpg` — исходные фотографии расписания.
+- `data/schedule.json` — собирается `build_schedule.py` из `timetable.json`
+  и координат; руками не редактировать. Его копию для приложения скрипт
+  кладёт в `app/src/main/assets/`.
 - `tools/` — весь цикл «фото → JSON → приложение» на Python, стандартная
   библиотека, без зависимостей.
 - `app/src/main/java/by/azarkevich/minibustaxi/chertyazh/` — Kotlin + Compose.
@@ -59,10 +62,14 @@ Firebase (`app/build.gradle.kts`): плагин google-services подключа
 - Ручные правки координат лежат в `tools/stop_overrides.json` и применяются
   поверх OSM при `build_schedule.py`. У таких точек нет поля `osm` и стоит
   `"source": "manual"` — не «восстанавливайте» OSM-ссылку, она была неверной.
-- `revision` (целое, задаётся `REVISION` в `tools/build_schedule.py`) —
-  версия содержимого. Приложение сравнивает её с `version.json` на Hosting
-  и скачивает `schedule.json`, только если там версия выше. Меняя расписание,
-  повышайте `REVISION`, иначе обновление до пользователей не дойдёт.
+- Версии-числа нет: идентичность расписания — sha256 файла. `version.json`
+  на Hosting содержит `hash`, `updated` и `file`; приложение считает хэш
+  локальной копии и скачивает файл, только если хэши различаются. Меняя
+  расписание, достаточно поправить `timetable.json` (и `meta.updated`) —
+  хэш изменится сам, «забыть поднять версию» невозможно.
+- Скачанный кеш помечается `versionCode` приложения: у хэша нет порядка,
+  и после обновления APK он игнорируется, пока фоновая проверка не докачает
+  серверную копию. Не убирайте эту проверку.
 
 ## Конвенции
 
@@ -90,7 +97,7 @@ Firebase (`app/build.gradle.kts`): плагин google-services подключа
 «до 10/30 минут назад», переход на «завтра», скрытие конечных остановок,
 ближайшую остановку, сброс пометок
 карт на следующий день, фильтр по названию (регистр, «ё», пробелы), подпись
-отсчёта («10 мин», «1 ч 25 мин», «завтра») и разбор JSON, версии расписания
+отсчёта («10 мин», «1 ч 25 мин», «завтра») и разбор JSON, сравнение хэшей
 и sha256, безопасность имени файла из манифеста, разбор `version.json`.
 Экраны проверялись глазами на эмуляторе (Medium_Phone_API_37).
 

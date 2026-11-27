@@ -6,39 +6,42 @@ import org.json.JSONObject
 /**
  * version.json на Firebase Hosting — «маленький файл», который приложение
  * проверяет при запуске. Большой schedule.json скачивается, только если
- * [version] больше уже установленной.
+ * [hash] отличается от sha256 локальной копии.
  *
  * Пример:
  * ```json
- * {"version": 3, "updated": "2026-11-27", "sha256": "…", "file": "schedule.json"}
+ * {"hash": "8e279e…", "updated": "2026-11-27", "file": "schedule.json"}
  * ```
  * Файл собирает `tools/publish_schedule.py` из `data/schedule.json`.
  */
 data class ScheduleManifest(
-    val version: Int,
+    /** sha256 содержимого schedule.json в hex — обязателен. */
+    val hash: String,
+    /** Дата правки расписания из источника, для показа в интерфейсе. */
     val updated: String?,
-    /** sha256 содержимого schedule.json в hex; null — не проверять. */
-    val sha256: String?,
     /** Имя файла расписания на хостинге. */
     val file: String,
 ) {
     companion object {
         const val DEFAULT_FILE = ScheduleUpdateLogic.DEFAULT_FILE
 
-        /** @throws org.json.JSONException если это не манифест; @throws IllegalArgumentException при неверной версии. */
+        private val SHA256 = Regex("[0-9a-fA-F]{64}")
+
+        /** @throws org.json.JSONException если это не JSON; @throws IllegalArgumentException если нет корректного hash. */
         fun parse(json: String): ScheduleManifest {
             val root = JSONObject(json)
-            val version = root.getInt("version")
-            require(version > 0) { "version должна быть положительной" }
+            val hash = optStringOrNull(root, "hash")
+            require(hash != null && SHA256.matches(hash)) {
+                "hash: нужен sha256 в hex (64 символа)"
+            }
             return ScheduleManifest(
-                version = version,
-                updated = root.optStringOrNull("updated"),
-                sha256 = root.optStringOrNull("sha256"),
-                file = root.optStringOrNull("file") ?: DEFAULT_FILE,
+                hash = hash.lowercase(),
+                updated = optStringOrNull(root, "updated"),
+                file = optStringOrNull(root, "file") ?: DEFAULT_FILE,
             )
         }
 
-        private fun JSONObject.optStringOrNull(key: String): String? =
-            if (has(key) && !isNull(key)) optString(key).takeIf { it.isNotEmpty() } else null
+        private fun optStringOrNull(root: JSONObject, key: String): String? =
+            if (root.has(key) && !root.isNull(key)) root.optString(key).takeIf { it.isNotEmpty() } else null
     }
 }

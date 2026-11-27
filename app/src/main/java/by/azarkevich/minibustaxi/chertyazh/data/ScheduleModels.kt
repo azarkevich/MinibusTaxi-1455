@@ -55,11 +55,11 @@ data class Schedule(
     val stops: List<Stop>,
     val directions: List<Direction>,
     /**
-     * Версия содержимого из data/schedule.json. По ней сравнивается встроенная
-     * копия с той, что лежит на Firebase Hosting; [by.azarkevich.minibustaxi.chertyazh.data.ScheduleUpdater]
-     * скачивает файл только если версия на сервере выше.
+     * Дата последней правки расписания (`meta.updated`, YYYY-MM-DD) из
+     * `data/source/timetable.json`. Показывается в «О приложении»; на
+     * обновление не влияет — его решает sha256 файла.
      */
-    val revision: Int = 0,
+    val updated: String? = null,
 ) {
     val stopsById: Map<String, Stop> = stops.associateBy { it.id }
 

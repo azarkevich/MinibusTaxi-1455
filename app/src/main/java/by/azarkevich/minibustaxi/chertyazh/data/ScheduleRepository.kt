@@ -1,6 +1,7 @@
 package by.azarkevich.minibustaxi.chertyazh.data
 
 import android.content.Context
+import by.azarkevich.minibustaxi.chertyazh.domain.ScheduleUpdateLogic
 import org.json.JSONObject
 import java.time.LocalTime
 
@@ -78,7 +79,7 @@ object ScheduleParser {
             days = meta?.optStringOrNull("days"),
             stops = stops,
             directions = directions,
-            revision = root.optInt("revision", 0),
+            updated = meta?.optStringOrNull("updated"),
         )
     }
 
@@ -92,29 +93,52 @@ object ScheduleParser {
 /** Откуда взято расписание, с которым приложение стартовало. */
 enum class ScheduleSource { BUNDLED, CACHED }
 
-data class LoadedSchedule(val schedule: Schedule, val source: ScheduleSource)
+data class LoadedSchedule(
+    val schedule: Schedule,
+    /** sha256 файла, из которого взято расписание. */
+    val hash: String,
+    val source: ScheduleSource,
+)
 
 /**
  * Что показывать при запуске: встроенную копию из assets или скачанную
- * с Firebase (если её [Schedule.revision] выше). Сеть здесь не трогается —
- * это делает [ScheduleUpdater] уже после старта.
+ * с Firebase. Сеть здесь не трогается — это делает [ScheduleUpdater] уже
+ * после старта.
+ *
+ * Кеш действителен только для той версии приложения, которая его записала:
+ * у хэша нет порядка, и после обновления APK скачанный файл мог стать
+ * старше новой встроенной копии.
  */
 object ScheduleRepository {
 
     fun load(context: Context): LoadedSchedule {
-        val bundled = parse(ScheduleStore.readBundled(context), "assets/schedule.json")
-        // Битый кеш не должен мешать запуску: молча откатываемся на assets.
-        val cached = ScheduleStore.readCached(context)?.let { text ->
-            runCatching { ScheduleParser.parse(text) }.getOrNull()
+        val bundledBytes = ScheduleStore.readBundled(context)
+        val bundled = parse(bundledBytes, "assets/schedule.json")
+        val bundledHash = ScheduleUpdateLogic.sha256Hex(bundledBytes)
+
+        if (!ScheduleStore.isCacheForCurrentApp(context)) {
+            // Кеш от прошлой версии приложения (или его нет) — не доверяем.
+            ScheduleStore.clearCached(context)
+            return LoadedSchedule(bundled, bundledHash, ScheduleSource.BUNDLED)
         }
-        return if (cached != null && cached.revision > bundled.revision) {
-            LoadedSchedule(cached, ScheduleSource.CACHED)
+
+        // Битый кеш не должен мешать запуску: молча откатываемся на assets.
+        val cachedBytes = ScheduleStore.readCached(context)
+            ?: return LoadedSchedule(bundled, bundledHash, ScheduleSource.BUNDLED)
+        val cached = runCatching { ScheduleParser.parse(cachedBytes.toString(Charsets.UTF_8)) }
+            .getOrNull()
+            ?: return LoadedSchedule(bundled, bundledHash, ScheduleSource.BUNDLED)
+        val cachedHash = ScheduleUpdateLogic.sha256Hex(cachedBytes)
+
+        return if (cachedHash != bundledHash) {
+            LoadedSchedule(cached, cachedHash, ScheduleSource.CACHED)
         } else {
-            LoadedSchedule(bundled, ScheduleSource.BUNDLED)
+            // Тот же файл, что и во встроенной копии, — показываем встроенный.
+            LoadedSchedule(bundled, bundledHash, ScheduleSource.BUNDLED)
         }
     }
 
-    private fun parse(text: String, where: String): Schedule =
-        runCatching { ScheduleParser.parse(text) }
+    private fun parse(bytes: ByteArray, where: String): Schedule =
+        runCatching { ScheduleParser.parse(bytes.toString(Charsets.UTF_8)) }
             .getOrElse { e -> throw IllegalStateException("Не удалось разобрать $where", e) }
 }

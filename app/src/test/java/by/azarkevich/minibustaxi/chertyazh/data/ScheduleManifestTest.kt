@@ -7,38 +7,42 @@ import org.junit.Test
 
 class ScheduleManifestTest {
 
+    private val hash = "a".repeat(64)
+
     @Test
     fun parsesFullManifest() {
         val manifest = ScheduleManifest.parse(
             """
-            {"version": 3, "updated": "2026-11-27",
-             "sha256": "abc", "file": "schedule.json"}
+            {"hash": "$hash", "updated": "2026-11-27", "file": "schedule.json"}
             """.trimIndent(),
         )
 
-        assertEquals(3, manifest.version)
+        assertEquals(hash, manifest.hash)
         assertEquals("2026-11-27", manifest.updated)
-        assertEquals("abc", manifest.sha256)
         assertEquals("schedule.json", manifest.file)
     }
 
     @Test
-    fun defaultsMissingOptionalFields() {
-        val manifest = ScheduleManifest.parse("""{"version": 1, "updated": null}""")
+    fun lowercasesHashAndDefaultsOptionalFields() {
+        val manifest = ScheduleManifest.parse("""{"hash": "${hash.uppercase()}", "updated": null}""")
 
-        assertEquals(1, manifest.version)
+        assertEquals(hash, manifest.hash)
         assertNull(manifest.updated)
-        assertNull(manifest.sha256)
         assertEquals(ScheduleManifest.DEFAULT_FILE, manifest.file)
     }
 
-    @Test(expected = JSONException::class)
-    fun rejectsJsonWithoutVersion() {
+    @Test(expected = IllegalArgumentException::class)
+    fun rejectsJsonWithoutHash() {
         ScheduleManifest.parse("""{"file": "schedule.json"}""")
     }
 
     @Test(expected = IllegalArgumentException::class)
-    fun rejectsNonPositiveVersion() {
-        ScheduleManifest.parse("""{"version": 0}""")
+    fun rejectsMalformedHash() {
+        ScheduleManifest.parse("""{"hash": "abc"}""")
+    }
+
+    @Test(expected = JSONException::class)
+    fun rejectsInvalidJson() {
+        ScheduleManifest.parse("not json")
     }
 }

@@ -8,12 +8,15 @@ import org.junit.Test
 
 class ScheduleUpdateLogicTest {
 
+    private val hashA = ScheduleUpdateLogic.sha256Hex("schedule A".toByteArray())
+    private val hashB = ScheduleUpdateLogic.sha256Hex("schedule B".toByteArray())
+
     @Test
-    fun downloadsOnlyWhenRemoteRevisionIsNewer() {
-        assertTrue(ScheduleUpdateLogic.shouldDownload(remoteRevision = 2, currentRevision = 1))
-        assertFalse(ScheduleUpdateLogic.shouldDownload(remoteRevision = 1, currentRevision = 1))
-        // откат на сервере не должен понижать расписание на устройстве
-        assertFalse(ScheduleUpdateLogic.shouldDownload(remoteRevision = 1, currentRevision = 3))
+    fun downloadsOnlyWhenHashesDiffer() {
+        assertTrue(ScheduleUpdateLogic.hashDiffers(remoteHash = hashB, currentHash = hashA))
+        assertFalse(ScheduleUpdateLogic.hashDiffers(remoteHash = hashA, currentHash = hashA))
+        // регистр hex-символов не должен давать ложное обновление
+        assertFalse(ScheduleUpdateLogic.hashDiffers(remoteHash = hashA.uppercase(), currentHash = hashA))
     }
 
     @Test
@@ -25,18 +28,15 @@ class ScheduleUpdateLogicTest {
     }
 
     @Test
-    fun emptyHashMeansNoCheck() {
+    fun hashMatchesRejectsMismatchAndBlank() {
         val bytes = "{}".toByteArray()
+        val hash = ScheduleUpdateLogic.sha256Hex(bytes)
 
-        assertTrue(ScheduleUpdateLogic.hashMatches(null, bytes))
-        assertTrue(ScheduleUpdateLogic.hashMatches("   ", bytes))
-        assertTrue(
-            ScheduleUpdateLogic.hashMatches(
-                ScheduleUpdateLogic.sha256Hex(bytes).uppercase(),
-                bytes,
-            ),
-        )
+        assertTrue(ScheduleUpdateLogic.hashMatches(hash, bytes))
+        assertTrue(ScheduleUpdateLogic.hashMatches(hash.uppercase(), bytes))
         assertFalse(ScheduleUpdateLogic.hashMatches("deadbeef", bytes))
+        // пустой хэш — не «пропустить проверку», а ошибка манифеста
+        assertFalse(ScheduleUpdateLogic.hashMatches("", bytes))
     }
 
     @Test

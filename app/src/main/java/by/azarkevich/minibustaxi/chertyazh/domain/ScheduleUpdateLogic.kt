@@ -5,23 +5,26 @@ import java.security.MessageDigest
 /**
  * Решения по обновлению расписания — чистые функции без Android и сети,
  * поэтому проверяются юнит-тестами на JVM.
+ *
+ * Версии-числа нет: идентичность содержимого — sha256 файла. Скачиваем,
+ * только если хэш на сервере отличается от хэша локальной копии.
  */
 object ScheduleUpdateLogic {
 
     const val DEFAULT_FILE = "schedule.json"
 
-    /** Скачивать большой файл нужно только если версия на сервере строго новее. */
-    fun shouldDownload(remoteRevision: Int, currentRevision: Int): Boolean =
-        remoteRevision > currentRevision
+    /** Нужно ли скачивать файл: хэши различаются. */
+    fun hashDiffers(remoteHash: String, currentHash: String): Boolean =
+        !remoteHash.trim().equals(currentHash.trim(), ignoreCase = true)
 
     /** sha256 в нижнем hex. */
     fun sha256Hex(bytes: ByteArray): String =
         MessageDigest.getInstance("SHA-256").digest(bytes)
             .joinToString("") { "%02x".format(it) }
 
-    /** Пустой или отсутствующий хеш в манифесте означает «не проверять». */
-    fun hashMatches(expected: String?, bytes: ByteArray): Boolean =
-        expected.isNullOrBlank() || sha256Hex(bytes).equals(expected.trim(), ignoreCase = true)
+    /** Сверка скачанного файла с хэшем из манифеста. */
+    fun hashMatches(expected: String, bytes: ByteArray): Boolean =
+        expected.isNotBlank() && sha256Hex(bytes).equals(expected.trim(), ignoreCase = true)
 
     /**
      * Адрес файла расписания. Имя приходит из манифеста, то есть из сети,

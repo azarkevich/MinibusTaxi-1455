@@ -10,9 +10,9 @@ class ScheduleParserTest {
     private val json = """
         {
           "schemaVersion": 1,
-          "revision": 7,
           "meta": {
             "title": "Тест",
+            "updated": "2026-11-27",
             "days": null,
             "notes": ["примечание"]
           },
@@ -62,9 +62,9 @@ class ScheduleParserTest {
     }
 
     @Test
-    fun revisionIsParsedAndDefaultsToZero() {
-        assertEquals(7, ScheduleParser.parse(json).revision)
-        assertEquals(0, ScheduleParser.parse(json.replace("\"revision\": 7,", "")).revision)
+    fun updatedDateIsParsedAndDefaultsToNull() {
+        assertEquals("2026-11-27", ScheduleParser.parse(json).updated)
+        assertNull(ScheduleParser.parse(json.replace("\"updated\": \"2026-11-27\",", "")).updated)
     }
 
     @Test

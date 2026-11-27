@@ -29,7 +29,7 @@ private const val SCREEN_ABOUT = "about"
 @Composable
 fun AppRoot(vm: MainViewModel = viewModel()) {
     val schedule by vm.schedule.collectAsStateWithLifecycle()
-    val scheduleSource by vm.scheduleSource.collectAsStateWithLifecycle()
+    val scheduleInfo by vm.scheduleInfo.collectAsStateWithLifecycle()
     val location by vm.location.collectAsStateWithLifecycle()
     val showTerminal by vm.showTerminal.collectAsStateWithLifecycle()
     val cardPause by vm.cardPause.collectAsStateWithLifecycle()
@@ -82,8 +82,7 @@ fun AppRoot(vm: MainViewModel = viewModel()) {
             )
 
             screen == SCREEN_ABOUT -> AboutScreen(
-                revision = schedule.revision,
-                source = scheduleSource,
+                scheduleInfo = scheduleInfo,
                 onBack = { screen = SCREEN_HOME },
             )
 

@@ -3,12 +3,11 @@
 Читает data/schedule.json и кладёт в firebase/hosting/ два файла:
 
   schedule.json  — сам файл, байт в байт как в data/;
-  version.json   — «маленький» манифест, который приложение проверяет
-                   при запуске: {"version": N, "updated": "...", "sha256": ...}.
+  version.json   — манифест, который приложение проверяет при запуске:
+                   {"hash": "<sha256>", "updated": "...", "file": "schedule.json"}.
 
-Приложение скачивает schedule.json, только если version больше сохранённой,
-и сверяет sha256 из манифеста. После запуска скрипта — `firebase deploy
---only hosting` (см. README).
+Версии-числа нет: идентичность содержимого — это sha256 файла. Приложение
+считает хэш своей копии и скачивает файл, только если хэши различаются.
 
 Стандартная библиотека, без зависимостей.
 """
@@ -16,7 +15,6 @@
 import hashlib
 import json
 import sys
-from datetime import date
 from pathlib import Path
 
 # Консоль Windows с однобайтовой кодировкой не должна ронять печать.
@@ -33,12 +31,12 @@ SCHEDULE = OUT_DIR / "schedule.json"
 
 def main() -> int:
     doc = json.loads(DATA.read_text(encoding="utf-8"))
-    revision = doc.get("revision")
-    if not isinstance(revision, int) or revision < 1:
+    updated = (doc.get("meta") or {}).get("updated")
+    if not isinstance(updated, str) or not updated.strip():
         print(
-            f"{DATA}: нет целого revision >= 1. "
-            "Он задаётся константой REVISION в tools/build_schedule.py — "
-            "пересобери расписание после правки.",
+            f"{DATA}: нет meta.updated. Дата правки расписания задаётся "
+            "в data/source/timetable.json (meta.updated) и переносится сюда "
+            "при сборке.",
             file=sys.stderr,
         )
         return 1
@@ -49,18 +47,16 @@ def main() -> int:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     SCHEDULE.write_bytes(payload)
     manifest = {
-        "version": revision,
-        "updated": date.today().isoformat(),
-        "sha256": digest,
-        # имя файла, которое приложение скачает при смене версии
+        "hash": digest,
+        "updated": updated,
         "file": SCHEDULE.name,
     }
     MANIFEST.write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
 
-    print(f"version: {revision}")
-    print(f"sha256:  {digest}")
+    print(f"hash:    {digest}")
+    print(f"updated: {updated}")
     print(f"written: {SCHEDULE}")
     print(f"written: {MANIFEST}")
     print("\nдальше: firebase deploy --only hosting")

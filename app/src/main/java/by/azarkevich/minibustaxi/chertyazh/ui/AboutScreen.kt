@@ -19,14 +19,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import by.azarkevich.minibustaxi.chertyazh.BuildConfig
+import by.azarkevich.minibustaxi.chertyazh.ScheduleInfo
 import by.azarkevich.minibustaxi.chertyazh.data.ScheduleSource
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 
 /** О приложении: версия, откуда данные, обязательное указание авторства OSM. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AboutScreen(
-    revision: Int,
-    source: ScheduleSource,
+    scheduleInfo: ScheduleInfo,
     onBack: () -> Unit,
 ) {
     Scaffold(
@@ -61,10 +63,14 @@ fun AboutScreen(
             Spacer(Modifier.height(16.dp))
             Text("Версия ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.bodyMedium)
             Text(
-                "Расписание: версия $revision · " + when (source) {
-                    ScheduleSource.BUNDLED -> "встроенная копия"
-                    ScheduleSource.CACHED -> "обновлено с сервера"
-                },
+                "Расписание: " + listOfNotNull(
+                    scheduleInfo.shortHash,
+                    formatScheduleDate(scheduleInfo.updated),
+                    when (scheduleInfo.source) {
+                        ScheduleSource.BUNDLED -> "встроенная копия"
+                        ScheduleSource.CACHED -> "обновлено с сервера"
+                    },
+                ).joinToString(" · "),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -108,4 +114,12 @@ fun AboutScreen(
             )
         }
     }
+}
+
+private val DATE_FORMAT = DateTimeFormatter.ofPattern("dd.MM.yyyy")
+
+/** "2026-11-27" → "27.11.2026"; нестандартную дату показываем как есть. */
+private fun formatScheduleDate(raw: String?): String? {
+    if (raw.isNullOrBlank()) return null
+    return runCatching { LocalDate.parse(raw).format(DATE_FORMAT) }.getOrDefault(raw)
 }

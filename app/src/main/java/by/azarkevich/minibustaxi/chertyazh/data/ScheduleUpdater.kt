@@ -15,8 +15,8 @@ sealed interface ScheduleUpdateResult {
     data object UpToDate : ScheduleUpdateResult
     data class Applied(
         val schedule: Schedule,
-        val fromRevision: Int,
-        val toRevision: Int,
+        val fromHash: String,
+        val toHash: String,
     ) : ScheduleUpdateResult
     data class Failed(val reason: String) : ScheduleUpdateResult
 }
@@ -35,16 +35,16 @@ class ScheduleUpdater(context: Context) {
     private val prefs = appContext.getSharedPreferences("schedule_update", Context.MODE_PRIVATE)
     private val baseUrl = BuildConfig.SCHEDULE_BASE_URL.trim()
 
-    suspend fun check(currentRevision: Int): ScheduleUpdateResult = withContext(Dispatchers.IO) {
+    suspend fun check(currentHash: String): ScheduleUpdateResult = withContext(Dispatchers.IO) {
         if (baseUrl.isEmpty()) return@withContext ScheduleUpdateResult.Disabled
         try {
-            fetchUpdate(currentRevision)
+            fetchUpdate(currentHash)
         } catch (e: Exception) {
             ScheduleUpdateResult.Failed(e.describe())
         }
     }
 
-    private fun fetchUpdate(currentRevision: Int): ScheduleUpdateResult {
+    private fun fetchUpdate(currentHash: String): ScheduleUpdateResult {
         val manifestUrl = ScheduleUpdateLogic.scheduleUrl(baseUrl, "version.json")
             ?: return ScheduleUpdateResult.Failed("некорректный адрес хостинга")
         val manifestResponse = get(manifestUrl, useEtag = true)
@@ -56,7 +56,7 @@ class ScheduleUpdater(context: Context) {
             ?: return ScheduleUpdateResult.Failed("version.json: пустой ответ")
         val manifest = ScheduleManifest.parse(manifestBody.toString(Charsets.UTF_8))
 
-        if (!ScheduleUpdateLogic.shouldDownload(manifest.version, currentRevision)) {
+        if (!ScheduleUpdateLogic.hashDiffers(manifest.hash, currentHash)) {
             rememberEtag(manifestResponse)
             return ScheduleUpdateResult.UpToDate
         }
@@ -68,16 +68,11 @@ class ScheduleUpdater(context: Context) {
         if (fileResponse.code != HttpURLConnection.HTTP_OK || bytes == null) {
             return ScheduleUpdateResult.Failed("${manifest.file}: HTTP ${fileResponse.code}")
         }
-        if (!ScheduleUpdateLogic.hashMatches(manifest.sha256, bytes)) {
+        if (!ScheduleUpdateLogic.hashMatches(manifest.hash, bytes)) {
             return ScheduleUpdateResult.Failed("sha256 не совпал с манифестом")
         }
         val schedule = runCatching { ScheduleParser.parse(bytes.toString(Charsets.UTF_8)) }
             .getOrElse { return ScheduleUpdateResult.Failed("разбор: ${it.describe()}") }
-        if (schedule.revision != manifest.version) {
-            return ScheduleUpdateResult.Failed(
-                "revision в файле (${schedule.revision}) не совпадает с манифестом (${manifest.version})"
-            )
-        }
         if (!ScheduleStore.writeCached(appContext, bytes)) {
             return ScheduleUpdateResult.Failed("не удалось сохранить файл")
         }
@@ -85,12 +80,30 @@ class ScheduleUpdater(context: Context) {
         // сорвалось, следующий запуск должен снова увидеть манифест (200),
         // а не получить 304 «ничего не изменилось» и остаться со старым кешем.
         rememberEtag(manifestResponse)
-        return ScheduleUpdateResult.Applied(schedule, currentRevision, manifest.version)
+        return ScheduleUpdateResult.Applied(schedule, fromHash = currentHash, toHash = manifest.hash)
     }
 
     private fun rememberEtag(response: Response) {
-        response.etag?.let { prefs.edit().putString(KEY_ETAG, it).apply() }
+        response.etag?.let {
+            prefs.edit()
+                .putString(KEY_ETAG, it)
+                .putInt(KEY_ETAG_VERSION_CODE, BuildConfig.VERSION_CODE)
+                .apply()
+        }
     }
+
+    /**
+     * ETag действителен только для версии приложения, которая его получила.
+     * После обновления APK встроенная копия могла измениться, и ответ 304
+     * скрыл бы от нас серверный файл; поэтому тогда манифест запрашивается
+     * заново, без If-None-Match.
+     */
+    private fun etagForCurrentApp(): String? =
+        if (prefs.getInt(KEY_ETAG_VERSION_CODE, -1) == BuildConfig.VERSION_CODE) {
+            prefs.getString(KEY_ETAG, null)
+        } else {
+            null
+        }
 
     private data class Response(
         val code: Int,
@@ -108,7 +121,7 @@ class ScheduleUpdater(context: Context) {
             connection.instanceFollowRedirects = true
             connection.setRequestProperty("Accept", "application/json")
             if (useEtag) {
-                prefs.getString(KEY_ETAG, null)?.let {
+                etagForCurrentApp()?.let {
                     connection.setRequestProperty("If-None-Match", it)
                 }
             }
@@ -129,6 +142,7 @@ class ScheduleUpdater(context: Context) {
 
     private companion object {
         const val KEY_ETAG = "version_etag"
+        const val KEY_ETAG_VERSION_CODE = "version_etag_app_version"
         const val CONNECT_TIMEOUT_MS = 5_000
         const val READ_TIMEOUT_MS = 10_000
     }

@@ -17,6 +17,21 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
+/** Какая копия расписания сейчас на экране — для «О приложении». */
+data class ScheduleInfo(
+    /** Полный sha256 файла; сравнение только по нему. */
+    val hash: String,
+    /** Дата правки расписания (YYYY-MM-DD) из meta.updated. */
+    val updated: String?,
+    val source: ScheduleSource,
+) {
+    /** Человеческая подпись: 8 символов хэша достаточно, чтобы отличить версии. */
+    val shortHash: String get() = hash.take(8)
+}
+
+/** Сколько символов хэша отправлять в аналитику: полный 64-символьный там не нужен. */
+private const val SHORT_HASH_IN_EVENTS = 12
+
 class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private val initial = ScheduleRepository.load(application)
@@ -29,10 +44,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
      */
     val schedule: StateFlow<Schedule> = _schedule.asStateFlow()
 
-    private val _scheduleSource = MutableStateFlow(initial.source)
+    private val _scheduleInfo = MutableStateFlow(
+        ScheduleInfo(
+            hash = initial.hash,
+            updated = initial.schedule.updated,
+            source = initial.source,
+        ),
+    )
 
-    /** Встроенное расписание или скачанное с Firebase — для экрана «О приложении». */
-    val scheduleSource: StateFlow<ScheduleSource> = _scheduleSource.asStateFlow()
+    /** Хэш, дата и источник текущего расписания — для экрана «О приложении». */
+    val scheduleInfo: StateFlow<ScheduleInfo> = _scheduleInfo.asStateFlow()
 
     private val updater = ScheduleUpdater(application)
 
@@ -40,17 +61,21 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         Analytics.event(
             "schedule_source",
             "source" to initial.source.name.lowercase(),
-            "revision" to initial.schedule.revision,
+            "hash" to initial.hash.take(SHORT_HASH_IN_EVENTS),
         )
         viewModelScope.launch {
-            when (val result = updater.check(initial.schedule.revision)) {
+            when (val result = updater.check(initial.hash)) {
                 is ScheduleUpdateResult.Applied -> {
                     _schedule.value = result.schedule
-                    _scheduleSource.value = ScheduleSource.CACHED
+                    _scheduleInfo.value = ScheduleInfo(
+                        hash = result.toHash,
+                        updated = result.schedule.updated,
+                        source = ScheduleSource.CACHED,
+                    )
                     Analytics.event(
                         "schedule_updated",
-                        "from_revision" to result.fromRevision,
-                        "to_revision" to result.toRevision,
+                        "from_hash" to result.fromHash.take(SHORT_HASH_IN_EVENTS),
+                        "to_hash" to result.toHash.take(SHORT_HASH_IN_EVENTS),
                     )
                 }
 
@@ -62,7 +87,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 ScheduleUpdateResult.UpToDate -> Analytics.event(
                     "schedule_check",
                     "result" to "up_to_date",
-                    "revision" to initial.schedule.revision,
+                    "hash" to initial.hash.take(SHORT_HASH_IN_EVENTS),
                 )
 
                 ScheduleUpdateResult.Disabled -> Analytics.event(
