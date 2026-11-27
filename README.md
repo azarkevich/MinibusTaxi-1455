@@ -130,7 +130,8 @@ Firebase подключается, только когда в `app/` лежит 
 - `stop_opened` — какую остановку открыли;
 - `favorite_toggle`, `card_working_toggle`, `show_terminal_toggle`;
 - `schedule_source` (bundled / cached), `schedule_updated`,
-  `schedule_update_failed` — откуда взялось расписание и как прошло обновление.
+  `schedule_update_failed`, `schedule_check` (up_to_date / disabled) — откуда
+  взялось расписание и чем закончилась проверка при запуске.
 
 Аналитика Firebase требует Google Play services: на устройствах без них
 (например, Huawei) статистика не отправляется, но само приложение работает.

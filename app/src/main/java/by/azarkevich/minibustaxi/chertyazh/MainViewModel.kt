@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import by.azarkevich.minibustaxi.chertyazh.data.GeoPoint
 import by.azarkevich.minibustaxi.chertyazh.data.Schedule
 import by.azarkevich.minibustaxi.chertyazh.data.ScheduleRepository
+import by.azarkevich.minibustaxi.chertyazh.data.ScheduleSource
 import by.azarkevich.minibustaxi.chertyazh.data.ScheduleUpdateResult
 import by.azarkevich.minibustaxi.chertyazh.data.ScheduleUpdater
 import by.azarkevich.minibustaxi.chertyazh.data.SettingsStore
@@ -28,6 +29,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
      */
     val schedule: StateFlow<Schedule> = _schedule.asStateFlow()
 
+    private val _scheduleSource = MutableStateFlow(initial.source)
+
+    /** Встроенное расписание или скачанное с Firebase — для экрана «О приложении». */
+    val scheduleSource: StateFlow<ScheduleSource> = _scheduleSource.asStateFlow()
+
     private val updater = ScheduleUpdater(application)
 
     init {
@@ -40,6 +46,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             when (val result = updater.check(initial.schedule.revision)) {
                 is ScheduleUpdateResult.Applied -> {
                     _schedule.value = result.schedule
+                    _scheduleSource.value = ScheduleSource.CACHED
                     Analytics.event(
                         "schedule_updated",
                         "from_revision" to result.fromRevision,
@@ -52,8 +59,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     "reason" to result.reason,
                 )
 
-                ScheduleUpdateResult.Disabled,
-                ScheduleUpdateResult.UpToDate -> Unit
+                ScheduleUpdateResult.UpToDate -> Analytics.event(
+                    "schedule_check",
+                    "result" to "up_to_date",
+                    "revision" to initial.schedule.revision,
+                )
+
+                ScheduleUpdateResult.Disabled -> Analytics.event(
+                    "schedule_check",
+                    "result" to "disabled",
+                )
             }
         }
     }

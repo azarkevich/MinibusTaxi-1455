@@ -19,11 +19,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import by.azarkevich.minibustaxi.chertyazh.BuildConfig
+import by.azarkevich.minibustaxi.chertyazh.data.ScheduleSource
 
 /** О приложении: версия, откуда данные, обязательное указание авторства OSM. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AboutScreen(onBack: () -> Unit) {
+fun AboutScreen(
+    revision: Int,
+    source: ScheduleSource,
+    onBack: () -> Unit,
+) {
     Scaffold(
         topBar = {
             TopAppBar(
@@ -55,6 +60,14 @@ fun AboutScreen(onBack: () -> Unit) {
             )
             Spacer(Modifier.height(16.dp))
             Text("Версия ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.bodyMedium)
+            Text(
+                "Расписание: версия $revision · " + when (source) {
+                    ScheduleSource.BUNDLED -> "встроенная копия"
+                    ScheduleSource.CACHED -> "обновлено с сервера"
+                },
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             HorizontalDivider(
                 modifier = Modifier.padding(vertical = 16.dp),
                 color = MaterialTheme.colorScheme.surfaceVariant,

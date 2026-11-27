@@ -10,5 +10,7 @@ captures/
 .kotlin/
 # генерируется tools/publish_schedule.py
 firebase/hosting/
+# кеш firebase-tools
+.firebase/
 __pycache__/
 *.pyc
