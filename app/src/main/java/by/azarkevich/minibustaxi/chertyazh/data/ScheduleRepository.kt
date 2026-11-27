@@ -78,6 +78,7 @@ object ScheduleParser {
             days = meta?.optStringOrNull("days"),
             stops = stops,
             directions = directions,
+            revision = root.optInt("revision", 0),
         )
     }
 
@@ -88,14 +89,32 @@ object ScheduleParser {
         if (has(key) && !isNull(key)) getString(key) else null
 }
 
-/** Загрузка расписания из assets. */
+/** Откуда взято расписание, с которым приложение стартовало. */
+enum class ScheduleSource { BUNDLED, CACHED }
+
+data class LoadedSchedule(val schedule: Schedule, val source: ScheduleSource)
+
+/**
+ * Что показывать при запуске: встроенную копию из assets или скачанную
+ * с Firebase (если её [Schedule.revision] выше). Сеть здесь не трогается —
+ * это делает [ScheduleUpdater] уже после старта.
+ */
 object ScheduleRepository {
 
-    fun load(context: Context): Schedule {
-        val text = context.assets.open("schedule.json").bufferedReader().use { it.readText() }
-        return runCatching { ScheduleParser.parse(text) }
-            .getOrElse { e ->
-                throw IllegalStateException("Не удалось разобрать assets/schedule.json", e)
-            }
+    fun load(context: Context): LoadedSchedule {
+        val bundled = parse(ScheduleStore.readBundled(context), "assets/schedule.json")
+        // Битый кеш не должен мешать запуску: молча откатываемся на assets.
+        val cached = ScheduleStore.readCached(context)?.let { text ->
+            runCatching { ScheduleParser.parse(text) }.getOrNull()
+        }
+        return if (cached != null && cached.revision > bundled.revision) {
+            LoadedSchedule(cached, ScheduleSource.CACHED)
+        } else {
+            LoadedSchedule(bundled, ScheduleSource.BUNDLED)
+        }
     }
+
+    private fun parse(text: String, where: String): Schedule =
+        runCatching { ScheduleParser.parse(text) }
+            .getOrElse { e -> throw IllegalStateException("Не удалось разобрать $where", e) }
 }

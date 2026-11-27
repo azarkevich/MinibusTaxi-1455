@@ -2,20 +2,61 @@ package by.azarkevich.minibustaxi.chertyazh
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
 import by.azarkevich.minibustaxi.chertyazh.data.GeoPoint
 import by.azarkevich.minibustaxi.chertyazh.data.Schedule
 import by.azarkevich.minibustaxi.chertyazh.data.ScheduleRepository
+import by.azarkevich.minibustaxi.chertyazh.data.ScheduleUpdateResult
+import by.azarkevich.minibustaxi.chertyazh.data.ScheduleUpdater
 import by.azarkevich.minibustaxi.chertyazh.data.SettingsStore
 import by.azarkevich.minibustaxi.chertyazh.domain.CardPause
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import java.time.LocalDate
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
 
-    /** Расписание читается один раз при старте — оно неизменное. */
-    val scheduleData: Schedule = ScheduleRepository.load(application)
+    private val initial = ScheduleRepository.load(application)
+
+    private val _schedule = MutableStateFlow(initial.schedule)
+
+    /**
+     * Расписание: сразу встроенная копия (или скачанная раньше), затем
+     * в фоне может прийти версия с Firebase Hosting.
+     */
+    val schedule: StateFlow<Schedule> = _schedule.asStateFlow()
+
+    private val updater = ScheduleUpdater(application)
+
+    init {
+        Analytics.event(
+            "schedule_source",
+            "source" to initial.source.name.lowercase(),
+            "revision" to initial.schedule.revision,
+        )
+        viewModelScope.launch {
+            when (val result = updater.check(initial.schedule.revision)) {
+                is ScheduleUpdateResult.Applied -> {
+                    _schedule.value = result.schedule
+                    Analytics.event(
+                        "schedule_updated",
+                        "from_revision" to result.fromRevision,
+                        "to_revision" to result.toRevision,
+                    )
+                }
+
+                is ScheduleUpdateResult.Failed -> Analytics.event(
+                    "schedule_update_failed",
+                    "reason" to result.reason,
+                )
+
+                ScheduleUpdateResult.Disabled,
+                ScheduleUpdateResult.UpToDate -> Unit
+            }
+        }
+    }
 
     private val settings = SettingsStore(application)
 
@@ -50,14 +91,21 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun setShowTerminal(value: Boolean) {
         settings.showTerminal = value
         _showTerminal.value = value
+        Analytics.event("show_terminal_toggle", "value" to value)
     }
 
     /** Добавить остановку в избранное или убрать из него. */
     fun toggleFavorite(stopId: String) {
+        val wasFavorite = stopId in _favorites.value
         val next = _favorites.value.toMutableSet()
         if (!next.add(stopId)) next.remove(stopId)
         settings.favorites = next
         _favorites.value = next
+        Analytics.event(
+            "favorite_toggle",
+            "stop_id" to stopId,
+            "action" to if (wasFavorite) "removed" else "added",
+        )
     }
 
     /** Пометить карту неработающей ([working] = false) или вернуть её в строй. */
@@ -65,6 +113,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val next = _cardPause.value.withCard(variant, working, today)
         settings.saveCardPause(next)
         _cardPause.value = next
+        Analytics.event("card_working_toggle", "variant" to variant, "working" to working)
     }
 
     override fun onCleared() {

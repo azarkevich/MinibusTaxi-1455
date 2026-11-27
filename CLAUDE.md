@@ -8,16 +8,25 @@ Android-приложение с расписанием маршрутки **Че
 
 ```bash
 ./gradlew assembleDebug          # APK: app/build/outputs/apk/debug/app-debug.apk
-./gradlew testDebugUnitTest      # 26 юнит-тестов (логика + разбор JSON)
+./gradlew testDebugUnitTest      # 37 юнит-тестов (логика + разбор JSON)
 
 python tools/build_schedule.py   # data/schedule.json → app/src/main/assets/
+python tools/publish_schedule.py # firebase/hosting/: version.json + schedule.json
+firebase deploy --only hosting   # залить расписание (firebase-tools, Node.js)
 python tools/coord_editor.py     # редактор координат, http://127.0.0.1:8765/
 python tools/make_map.py         # tools/map_check.html — карта для проверки глазами
 python tools/geocode_stops.py    # повторное сопоставление с OSM (нужен tools/osm_bus_stops.json)
 ```
 
 Сборка идёт на JDK из Android Studio; `local.properties` не в репозитории —
-Android Studio создаёт его сама.
+Android Studio создаёт его сама. Там же задаётся `scheduleBaseUrl` (адрес
+Firebase Hosting); без него обновление расписания по сети выключено.
+
+Firebase (`app/build.gradle.kts`): плагин google-services подключается, только
+если рядом лежит `google-services.json`; без файла сборка и запуск работают,
+а `Analytics.kt` — no-op. BOM зафиксирован на 33.7.0: версии 34+ тащат
+`play-services-measurement`, собранный Kotlin 2.4, и компилятор 2.0.21 на них
+падает с «incompatible version of Kotlin».
 
 ## Структура
 
@@ -28,7 +37,10 @@ Android Studio создаёт его сама.
 - `tools/` — весь цикл «фото → JSON → приложение» на Python, стандартная
   библиотека, без зависимостей.
 - `app/src/main/java/by/azarkevich/minibustaxi/chertyazh/` — Kotlin + Compose.
-  `domain/ScheduleLogic.kt` — чистые функции без Android, на них тесты.
+  `domain/ScheduleLogic.kt` и `domain/ScheduleUpdateLogic.kt` — чистые функции
+  без Android, на них тесты.
+- `firebase.json` — конфиг Hosting (`public` = `firebase/hosting/`, каталог
+  генерирует `publish_schedule.py`, в git его нет).
 
 ## Данные: на что смотреть
 
@@ -47,6 +59,10 @@ Android Studio создаёт его сама.
 - Ручные правки координат лежат в `tools/stop_overrides.json` и применяются
   поверх OSM при `build_schedule.py`. У таких точек нет поля `osm` и стоит
   `"source": "manual"` — не «восстанавливайте» OSM-ссылку, она была неверной.
+- `revision` (целое, задаётся `REVISION` в `tools/build_schedule.py`) —
+  версия содержимого. Приложение сравнивает её с `version.json` на Hosting
+  и скачивает `schedule.json`, только если там версия выше. Меняя расписание,
+  повышайте `REVISION`, иначе обновление до пользователей не дойдёт.
 
 ## Конвенции
 
@@ -56,6 +72,12 @@ Android Studio создаёт его сама.
   приложение одноязычное).
 - Новые зависимости — только при явной необходимости; JSON разбирается
   `org.json` из SDK, геолокация — `LocationManager`, без Play Services.
+  Firebase Analytics — осознанное исключение (просил владелец проекта);
+  на устройствах без Google Play services события не отправляются, а
+  расписание обновляется обычным HTTP, без Firebase SDK.
+- Аналитика: все вызовы идут через `Analytics` (обёртка). Не вызывайте
+  `FirebaseAnalytics` напрямую — без `google-services.json` он не инициализирован
+  и упадёт.
 - `applicationId` = `by.azarkevich.minibustaxi.chertyazh`; `namespace` и пакет
   Kotlin-классов совпадают с ним. После первой публикации в Google Play
   `applicationId` менять нельзя — только новое приложение.
@@ -68,5 +90,10 @@ Android Studio создаёт его сама.
 «до 10/30 минут назад», переход на «завтра», скрытие конечных остановок,
 ближайшую остановку, сброс пометок
 карт на следующий день, фильтр по названию (регистр, «ё», пробелы), подпись
-отсчёта («10 мин», «1 ч 25 мин», «завтра») и разбор JSON. Экраны проверялись
-глазами на эмуляторе (Medium_Phone_API_37).
+отсчёта («10 мин», «1 ч 25 мин», «завтра») и разбор JSON, версии расписания
+и sha256, безопасность имени файла из манифеста, разбор `version.json`.
+Экраны проверялись глазами на эмуляторе (Medium_Phone_API_37).
+
+Ветка `rename-application-id` (переименование пакета) и интеграция Firebase
+проверены сборкой и юнит-тестами; на устройстве с аналитикой — ещё нет,
+потому что проекта Firebase пока нет.

@@ -54,6 +54,12 @@ data class Schedule(
     val days: String?,
     val stops: List<Stop>,
     val directions: List<Direction>,
+    /**
+     * Версия содержимого из data/schedule.json. По ней сравнивается встроенная
+     * копия с той, что лежит на Firebase Hosting; [by.azarkevich.minibustaxi.chertyazh.data.ScheduleUpdater]
+     * скачивает файл только если версия на сервере выше.
+     */
+    val revision: Int = 0,
 ) {
     val stopsById: Map<String, Stop> = stops.associateBy { it.id }
 

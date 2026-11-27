@@ -13,6 +13,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import by.azarkevich.minibustaxi.chertyazh.Analytics
 import by.azarkevich.minibustaxi.chertyazh.MainViewModel
 import by.azarkevich.minibustaxi.chertyazh.ui.theme.ChertyazhTheme
 
@@ -27,6 +28,7 @@ private const val SCREEN_ABOUT = "about"
 
 @Composable
 fun AppRoot(vm: MainViewModel = viewModel()) {
+    val schedule by vm.schedule.collectAsStateWithLifecycle()
     val location by vm.location.collectAsStateWithLifecycle()
     val showTerminal by vm.showTerminal.collectAsStateWithLifecycle()
     val cardPause by vm.cardPause.collectAsStateWithLifecycle()
@@ -58,11 +60,19 @@ fun AppRoot(vm: MainViewModel = viewModel()) {
     BackHandler(enabled = selectedStopId != null) { selectedStopId = null }
     BackHandler(enabled = screen != SCREEN_HOME) { screen = SCREEN_HOME }
 
+    val screenName = when {
+        selectedStopId != null -> "stop"
+        screen == SCREEN_SETTINGS -> "settings"
+        screen == SCREEN_ABOUT -> "about"
+        else -> "home"
+    }
+    LaunchedEffect(screenName) { Analytics.screen(screenName) }
+
     ChertyazhTheme {
         val stopId = selectedStopId
         when {
             screen == SCREEN_SETTINGS -> SettingsScreen(
-                schedule = vm.scheduleData,
+                schedule = schedule,
                 showTerminal = showTerminal,
                 brokenCards = brokenCards,
                 onShowTerminalChange = vm::setShowTerminal,
@@ -73,7 +83,7 @@ fun AppRoot(vm: MainViewModel = viewModel()) {
             screen == SCREEN_ABOUT -> AboutScreen(onBack = { screen = SCREEN_HOME })
 
             stopId != null -> StopScreen(
-                schedule = vm.scheduleData,
+                schedule = schedule,
                 stopId = stopId,
                 now = now,
                 showTerminal = showTerminal,
@@ -84,14 +94,17 @@ fun AppRoot(vm: MainViewModel = viewModel()) {
             )
 
             else -> HomeScreen(
-                schedule = vm.scheduleData,
+                schedule = schedule,
                 location = location,
                 permissionGranted = permissionGranted,
                 now = now,
                 showTerminal = showTerminal,
                 brokenCards = brokenCards,
                 favorites = favorites,
-                onOpenStop = { selectedStopId = it },
+                onOpenStop = {
+                    Analytics.event("stop_opened", "stop_id" to it)
+                    selectedStopId = it
+                },
                 onToggleFavorite = vm::toggleFavorite,
                 onRequestLocation = { launcher.launch(LOCATION_PERMISSIONS) },
                 onOpenSettings = { screen = SCREEN_SETTINGS },

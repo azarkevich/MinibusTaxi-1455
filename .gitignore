@@ -8,5 +8,7 @@ captures/
 .externalNativeBuild/
 .cxx/
 .kotlin/
+# генерируется tools/publish_schedule.py
+firebase/hosting/
 __pycache__/
 *.pyc

@@ -11,6 +11,12 @@ import statistics
 import sys
 from pathlib import Path
 
+# Русские названия остановок в отчёте не должны ронять скрипт в консоли
+# Windows с однобайтовой кодировкой (cp1252/cp866).
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(errors="replace")
+
 PROJECT = Path(__file__).resolve().parent.parent
 DATA_DIR = PROJECT / "data"
 OUT = DATA_DIR / "schedule.json"
@@ -98,6 +104,12 @@ B_ROWS = """
 
 SRC_A = "viber_image_2026-04-26_14-14-43-292.jpg"
 SRC_B = "viber_image_2026-04-26_14-14-43-511.jpg"
+
+# Версия содержимого расписания. Повышать на 1 при каждой правке таблицы:
+# приложение сравнивает её с version.json на Firebase Hosting и скачивает
+# большой файл, только если там версия выше. После повышения — пересобрать
+# (этот скрипт) и опубликовать (tools/publish_schedule.py).
+REVISION = 1
 
 # --- helpers -------------------------------------------------------------------
 
@@ -256,6 +268,7 @@ def main():
 
     doc = {
         "schemaVersion": 1,
+        "revision": REVISION,
         "meta": {
             "title": "Маршрутка Чертяж — Великий Лес (Минск / Боровляны)",
             "recognizedFrom": [SRC_A, SRC_B],
