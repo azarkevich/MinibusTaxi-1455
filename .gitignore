@@ -12,5 +12,9 @@ captures/
 firebase/hosting/
 # кеш firebase-tools
 .firebase/
+# ключ подписи и пароли (см. app/build.gradle.kts)
+keystore.properties
+*.jks
+*.keystore
 __pycache__/
 *.pyc

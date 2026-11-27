@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Маршрутка: содержимое держим в безопасной зоне 66dp из 108dp. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- кузов -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M31,40 H77 A5,5 0 0 1 82,45 V63 A5,5 0 0 1 77,68 H31 A5,5 0 0 1 26,63 V45 A5,5 0 0 1 31,40 Z" />
+
+    <!-- окна -->
+    <path
+        android:fillColor="#1F5FA8"
+        android:pathData="M30,45 H43 V55 H30 Z" />
+    <path
+        android:fillColor="#1F5FA8"
+        android:pathData="M47,45 H60 V55 H47 Z" />
+    <path
+        android:fillColor="#1F5FA8"
+        android:pathData="M64,45 H77 V55 H64 Z" />
+
+    <!-- колёса и ступицы -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M28.5,68 A5.5,5.5 0 1 1 39.5,68 A5.5,5.5 0 1 1 28.5,68 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M68.5,68 A5.5,5.5 0 1 1 79.5,68 A5.5,5.5 0 1 1 68.5,68 Z" />
+    <path
+        android:fillColor="#1F5FA8"
+        android:pathData="M31.8,68 A2.2,2.2 0 1 1 36.2,68 A2.2,2.2 0 1 1 31.8,68 Z" />
+    <path
+        android:fillColor="#1F5FA8"
+        android:pathData="M71.8,68 A2.2,2.2 0 1 1 76.2,68 A2.2,2.2 0 1 1 71.8,68 Z" />
+</vector>

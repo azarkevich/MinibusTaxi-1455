@@ -26,17 +26,40 @@ val scheduleBaseUrl: String = run {
         ?: "").trim()
 }
 
+// Ключ подписи и пароли — в keystore.properties (в git не попадает):
+//   storeFile=C:/x/pets/keys/upload-keystore.jks
+//   storePassword=…
+//   keyAlias=upload
+//   keyPassword=…
+// Без файла проект собирается, но release остаётся неподписанным.
+val keystoreProperties = Properties().apply {
+    val file = rootProject.file("keystore.properties")
+    if (file.isFile) file.inputStream().use { load(it) }
+}
+
 android {
     namespace = "by.azarkevich.minibustaxi.chertyazh"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "by.azarkevich.minibustaxi.chertyazh"
         minSdk = 26
-        targetSdk = 35
+        // Google Play с 31.08.2026 принимает новые приложения только с API 36.
+        targetSdk = 36
         versionCode = 1
-        versionName = "0.1"
+        versionName = "1.0"
         buildConfigField("String", "SCHEDULE_BASE_URL", "\"$scheduleBaseUrl\"")
+    }
+
+    signingConfigs {
+        if (keystoreProperties.isNotEmpty()) {
+            create("release") {
+                storeFile = file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+            }
+        }
     }
 
     buildTypes {
@@ -46,6 +69,9 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
+            if (keystoreProperties.isNotEmpty()) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
 
