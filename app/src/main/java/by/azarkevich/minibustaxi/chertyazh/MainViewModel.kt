@@ -1,0 +1,74 @@
+package by.azarkevich.minibustaxi.chertyazh
+
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import by.azarkevich.minibustaxi.chertyazh.data.GeoPoint
+import by.azarkevich.minibustaxi.chertyazh.data.Schedule
+import by.azarkevich.minibustaxi.chertyazh.data.ScheduleRepository
+import by.azarkevich.minibustaxi.chertyazh.data.SettingsStore
+import by.azarkevich.minibustaxi.chertyazh.domain.CardPause
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import java.time.LocalDate
+
+class MainViewModel(application: Application) : AndroidViewModel(application) {
+
+    /** Расписание читается один раз при старте — оно неизменное. */
+    val scheduleData: Schedule = ScheduleRepository.load(application)
+
+    private val settings = SettingsStore(application)
+
+    private val _showTerminal = MutableStateFlow(settings.showTerminal)
+
+    /** Показывать ли рейсы, для которых остановка — последняя (приезд). */
+    val showTerminal: StateFlow<Boolean> = _showTerminal.asStateFlow()
+
+    private val _cardPause = MutableStateFlow(settings.cardPause())
+
+    /** Пометки «карта не работает» вместе с датой, на которую они сделаны. */
+    val cardPause: StateFlow<CardPause> = _cardPause.asStateFlow()
+
+    private val _favorites = MutableStateFlow(settings.favorites)
+
+    /** Id избранных остановок (звёздочка в списке). */
+    val favorites: StateFlow<Set<String>> = _favorites.asStateFlow()
+
+    private val _location = MutableStateFlow<GeoPoint?>(null)
+    val location: StateFlow<GeoPoint?> = _location.asStateFlow()
+
+    private val tracker = LocationTracker(application) { point -> _location.value = point }
+
+    fun hasPermission(): Boolean = tracker.hasPermission()
+
+    fun onPermissionResult(granted: Boolean) {
+        if (granted) tracker.start()
+    }
+
+    fun refreshLocation() = tracker.refresh()
+
+    fun setShowTerminal(value: Boolean) {
+        settings.showTerminal = value
+        _showTerminal.value = value
+    }
+
+    /** Добавить остановку в избранное или убрать из него. */
+    fun toggleFavorite(stopId: String) {
+        val next = _favorites.value.toMutableSet()
+        if (!next.add(stopId)) next.remove(stopId)
+        settings.favorites = next
+        _favorites.value = next
+    }
+
+    /** Пометить карту неработающей ([working] = false) или вернуть её в строй. */
+    fun setCardWorking(variant: String, working: Boolean, today: LocalDate = LocalDate.now()) {
+        val next = _cardPause.value.withCard(variant, working, today)
+        settings.saveCardPause(next)
+        _cardPause.value = next
+    }
+
+    override fun onCleared() {
+        tracker.stop()
+        super.onCleared()
+    }
+}

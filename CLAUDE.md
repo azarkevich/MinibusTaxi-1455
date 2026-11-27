@@ -27,7 +27,7 @@ Android Studio создаёт его сама.
 - `data/source/*.jpg` — исходные фотографии расписания.
 - `tools/` — весь цикл «фото → JSON → приложение» на Python, стандартная
   библиотека, без зависимостей.
-- `app/src/main/java/com/example/minibustaxi1455/` — Kotlin + Compose.
+- `app/src/main/java/by/azarkevich/minibustaxi/chertyazh/` — Kotlin + Compose.
   `domain/ScheduleLogic.kt` — чистые функции без Android, на них тесты.
 
 ## Данные: на что смотреть
@@ -56,8 +56,9 @@ Android Studio создаёт его сама.
   приложение одноязычное).
 - Новые зависимости — только при явной необходимости; JSON разбирается
   `org.json` из SDK, геолокация — `LocationManager`, без Play Services.
-- `applicationId` = `com.example.minibustaxi1455` (дефис в имени проекта в
-  пакет не влезает).
+- `applicationId` = `by.azarkevich.minibustaxi.chertyazh`; `namespace` и пакет
+  Kotlin-классов совпадают с ним. После первой публикации в Google Play
+  `applicationId` менять нельзя — только новое приложение.
 - Данные OSM требуют указания авторства: © OpenStreetMap contributors, ODbL 1.0.
 
 ## Что уже проверено

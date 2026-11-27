@@ -5,11 +5,11 @@ plugins {
 }
 
 android {
-    namespace = "com.example.minibustaxi1455"
+    namespace = "by.azarkevich.minibustaxi.chertyazh"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.example.minibustaxi1455"
+        applicationId = "by.azarkevich.minibustaxi.chertyazh"
         minSdk = 26
         targetSdk = 35
         versionCode = 1

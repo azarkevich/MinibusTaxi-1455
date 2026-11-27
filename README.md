@@ -22,7 +22,7 @@
 ## Что внутри
 
 ```
-app/src/main/java/com/example/minibustaxi1455/
+app/src/main/java/by/azarkevich/minibustaxi/chertyazh/
   MainActivity.kt          единственная Activity, дальше всё на Compose
   MainViewModel.kt         загрузка расписания + координаты
   LocationTracker.kt       геопозиция через LocationManager (без Play Services)
