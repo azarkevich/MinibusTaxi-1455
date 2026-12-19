@@ -123,6 +123,15 @@ class ScheduleLogicTest {
     }
 
     @Test
+    fun departuresOnlyForRequestedDirection() {
+        val result = ScheduleLogic.departuresAt(
+            schedule, "b", LocalTime.parse("07:05"), directionId = "dir-2",
+        )
+        assertEquals(listOf("08:10"), result.map { it.time.toString() })
+        assertTrue(result.all { it.direction.id == "dir-2" })
+    }
+
+    @Test
     fun nearestStopByDistance() {
         val nearest = ScheduleLogic.nearestStop(schedule, GeoPoint(53.905, 27.605))
         assertNotNull(nearest)

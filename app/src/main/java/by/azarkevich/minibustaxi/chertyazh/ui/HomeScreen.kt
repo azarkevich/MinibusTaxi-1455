@@ -1,5 +1,6 @@
 package by.azarkevich.minibustaxi.chertyazh.ui
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -34,17 +35,28 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import by.azarkevich.minibustaxi.chertyazh.data.Direction
 import by.azarkevich.minibustaxi.chertyazh.data.GeoPoint
 import by.azarkevich.minibustaxi.chertyazh.data.Schedule
 import by.azarkevich.minibustaxi.chertyazh.data.Stop
+import by.azarkevich.minibustaxi.chertyazh.domain.Departure
 import by.azarkevich.minibustaxi.chertyazh.domain.ScheduleLogic
 import java.time.LocalTime
 
 /** Строка списка остановок: остановка и расстояние до неё (если известно положение). */
 private data class StopRow(val stop: Stop, val meters: Int?)
+
+/** Одна часть карточки ближайшей остановки: направление и его ближайшие рейсы. */
+private data class NearestSection(
+    val direction: Direction,
+    val departures: List<Departure>,
+)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -80,12 +92,26 @@ fun HomeScreen(
                 .sortedBy { it.meters }
         }
     }
-    val next = nearest?.first?.let {
-        // На карточке видно и то, что уехало в последние 10 минут.
-        ScheduleLogic.departuresAt(
-            schedule, it.id, now, limit = 3, showTerminal = showTerminal, lookBackMinutes = 10,
-        )
-    }.orEmpty()
+    val sections = remember(schedule, nearest, now, showTerminal) {
+        nearest?.first?.let { stop ->
+            schedule.directions
+                .filter { dir ->
+                    val index = dir.stopIndex(stop.id)
+                    // Конечная направления — там только приезд, отдельной части не нужно.
+                    index >= 0 && (showTerminal || !ScheduleLogic.isTerminal(dir, index))
+                }
+                .map { dir ->
+                    NearestSection(
+                        direction = dir,
+                        // На карточке видно и то, что уехало в последние 10 минут.
+                        departures = ScheduleLogic.departuresAt(
+                            schedule, stop.id, now, limit = 3, showTerminal = showTerminal,
+                            lookBackMinutes = 10, directionId = dir.id,
+                        ),
+                    )
+                }
+        }.orEmpty()
+    }
     // Фильтр по названию действует и на «Избранное», и на общий список.
     val visibleRows = remember(rows, query) {
         rows.filter { ScheduleLogic.matchesQuery(it.stop.name, query) }
@@ -124,7 +150,7 @@ fun HomeScreen(
             item {
                 NearestCard(
                     nearest = nearest,
-                    departures = next,
+                    sections = sections,
                     permissionGranted = permissionGranted,
                     brokenCards = brokenCards,
                     onOpenStop = onOpenStop,
@@ -194,7 +220,7 @@ fun HomeScreen(
 @Composable
 private fun NearestCard(
     nearest: Pair<Stop, Int>?,
-    departures: List<by.azarkevich.minibustaxi.chertyazh.domain.Departure>,
+    sections: List<NearestSection>,
     permissionGranted: Boolean,
     brokenCards: Set<String>,
     onOpenStop: (String) -> Unit,
@@ -227,41 +253,66 @@ private fun NearestCard(
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
                         )
                     }
-                    Spacer(Modifier.height(8.dp))
-                    if (departures.isEmpty()) {
+                    if (sections.isEmpty()) {
+                        Spacer(Modifier.height(8.dp))
                         Text(
                             "На сегодня рейсов больше нет",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
                         )
                     } else {
-                        departures.forEach { d ->
-                            Row(
-                                Modifier.fillMaxWidth()
-                                    .clickable { onOpenStop(nearest.first.id) }
-                                    .padding(vertical = 4.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                VariantBadge(d.trip.variant)
-                                Spacer(Modifier.width(10.dp))
-                                TripTime(
-                                    d.time.toString(),
-                                    broken = d.trip.variant in brokenCards,
-                                    modifier = Modifier,
-                                    color = departedColor(d, MaterialTheme.colorScheme.onPrimaryContainer),
+                        sections.forEachIndexed { index, section ->
+                            if (index > 0) {
+                                TearLine(
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                                        .copy(alpha = 0.35f),
                                 )
-                                Spacer(Modifier.width(10.dp))
+                            } else {
+                                Spacer(Modifier.height(8.dp))
+                            }
+                            Text(
+                                "→ ${section.direction.towards}",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            )
+                            Spacer(Modifier.height(2.dp))
+                            if (section.departures.isEmpty()) {
                                 Text(
-                                    countdownLabel(d),
+                                    "На сегодня рейсов больше нет",
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = departedColor(d, MaterialTheme.colorScheme.onPrimaryContainer),
-                                )
-                                Spacer(Modifier.weight(1f))
-                                Text(
-                                    "→ ${d.direction.towards}",
-                                    style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                                 )
+                            } else {
+                                section.departures.forEach { d ->
+                                    Row(
+                                        Modifier.fillMaxWidth()
+                                            .clickable { onOpenStop(nearest.first.id) }
+                                            .padding(vertical = 4.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        VariantBadge(d.trip.variant)
+                                        Spacer(Modifier.width(10.dp))
+                                        TripTime(
+                                            d.time.toString(),
+                                            broken = d.trip.variant in brokenCards,
+                                            modifier = Modifier,
+                                            color = departedColor(
+                                                d,
+                                                MaterialTheme.colorScheme.onPrimaryContainer,
+                                            ),
+                                        )
+                                        Spacer(Modifier.width(10.dp))
+                                        Text(
+                                            countdownLabel(d),
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = departedColor(
+                                                d,
+                                                MaterialTheme.colorScheme.onPrimaryContainer,
+                                            ),
+                                        )
+                                    }
+                                }
                             }
                         }
                     }
@@ -292,6 +343,28 @@ private fun NearestCard(
                 }
             }
         }
+    }
+}
+
+/** Пунктирная «линия отрыва» между направлениями на карточке ближайшей остановки. */
+@Composable
+private fun TearLine(color: Color) {
+    Canvas(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 12.dp)
+            .height(1.dp),
+    ) {
+        drawLine(
+            color = color,
+            start = Offset(0f, size.height / 2f),
+            end = Offset(size.width, size.height / 2f),
+            strokeWidth = size.height,
+            pathEffect = PathEffect.dashPathEffect(
+                floatArrayOf(6.dp.toPx(), 5.dp.toPx()),
+                0f,
+            ),
+        )
     }
 }
 

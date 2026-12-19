@@ -41,6 +41,9 @@ object ScheduleLogic {
      * Если сегодня рейсов впереди больше нет, к ушедшим добавляются первые
      * рейсы завтрашнего дня.
      *
+     * Если задан [directionId], учитывается только это направление — например,
+     * чтобы показать ближайшие рейсы в каждую сторону отдельно.
+     *
      * По умолчанию ([showTerminal] = false) не учитываются направления, для
      * которых остановка — последняя: там рейс приезжает, а не отправляется.
      */
@@ -52,14 +55,16 @@ object ScheduleLogic {
         includeTomorrow: Boolean = true,
         showTerminal: Boolean = false,
         lookBackMinutes: Int = 0,
+        directionId: String? = null,
     ): List<Departure> {
         val today = departuresOn(
             schedule, stopId, now, dayOffset = 0, showTerminal = showTerminal,
-            lookBackMinutes = lookBackMinutes,
+            lookBackMinutes = lookBackMinutes, directionId = directionId,
         )
         if (!includeTomorrow || today.any { !it.hasDeparted }) return today.take(limit)
         val tomorrow = departuresOn(
             schedule, stopId, LocalTime.MIDNIGHT, dayOffset = 1, showTerminal = showTerminal,
+            directionId = directionId,
         )
         // Ушедшие сегодняшние рейсы остаются первыми, завтрашние идут после них.
         val result = today.toMutableList()
@@ -78,7 +83,10 @@ object ScheduleLogic {
         dayOffset: Int,
         showTerminal: Boolean,
         lookBackMinutes: Int = 0,
-    ): List<Departure> = schedule.directions.flatMap { dir ->
+        directionId: String? = null,
+    ): List<Departure> = schedule.directions
+        .filter { directionId == null || it.id == directionId }
+        .flatMap { dir ->
         val index = dir.stopIndex(stopId)
         // Расписание не переходит через полночь: в 00:05 «10 минут назад» —
         // это не 23:55, поэтому окно не заворачивается на предыдущий день.
